@@ -1,0 +1,11 @@
+method = "removeElement"
+params = [{ name = "nums", type = "int[]", mut = true }, { name = "val", type = "int" }]
+returns = "int"
+# The grader checks both your return value and what you left in nums.
+emit = ["return", "nums"]
+compare = "custom"
+
+hints = [
+  "You don't need to delete anything. You only need the kept values packed at the front.",
+  "Keep a second index for \"where the next kept value goes\" and walk the array once.",
+]

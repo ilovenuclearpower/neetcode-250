@@ -1,0 +1,18 @@
+kind = "design"
+class = "NumMatrix"
+ctor = [{ name = "matrix", type = "int[][]" }]
+large = 2
+limit_py = 4.0
+
+hints = [
+  "Adding up the rectangle on every query is O(rows x cols) per query. What could you precompute once in the constructor?",
+  "Let P[r][c] be the sum of everything above and to the left of (r, c). Any rectangle is P of one corner, minus two strips, plus the overlap you subtracted twice.",
+]
+
+[[methods]]
+name = "sumRegion"
+params = [
+  { name = "row1", type = "int" }, { name = "col1", type = "int" },
+  { name = "row2", type = "int" }, { name = "col2", type = "int" },
+]
+returns = "int"

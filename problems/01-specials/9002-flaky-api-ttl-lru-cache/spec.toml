@@ -1,0 +1,26 @@
+kind = "design"
+class = "TTLCache"
+ctor = [{ name = "capacity", type = "int" }, { name = "ttl", type = "int" }]
+large = 3
+
+hints = [
+  "Brute force: a plain list of (key, value, expires_at) in recency order. Every operation scans it. Correct, but O(capacity) per call.",
+  "For O(1) you need two things at once: find an entry by key (hash map) and move it to the front / drop the back (a doubly linked list). The map stores pointers to list nodes.",
+  "Expiry is lazy: you only notice an entry is stale when get() touches it, or when it falls off the LRU end. You never scan for expired entries.",
+]
+
+[[methods]]
+name = "get"
+mutates = true  # it updates recency/state, so Rust needs &mut self
+params = [{ name = "key", type = "int" }, { name = "now", type = "int" }]
+returns = "int"
+
+[[methods]]
+name = "put"
+params = [{ name = "key", type = "int" }, { name = "value", type = "int" }, { name = "now", type = "int" }]
+returns = "void"
+
+# Build the LRU order yourself: no ready-made ordered maps.
+[forbid]
+python = ["OrderedDict", "lru_cache", "functools.cache"]
+java = ["LinkedHashMap", "LinkedHashSet"]

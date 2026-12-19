@@ -1,0 +1,9 @@
+[package]
+name = "p0229-majority-element-ii"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0229-majority-element-ii"
+path = "src/main.rs"

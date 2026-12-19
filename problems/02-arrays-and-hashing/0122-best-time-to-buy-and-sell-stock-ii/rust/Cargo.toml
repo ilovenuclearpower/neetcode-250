@@ -1,0 +1,9 @@
+[package]
+name = "p0122-best-time-to-buy-and-sell-stock-ii"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0122-best-time-to-buy-and-sell-stock-ii"
+path = "src/main.rs"

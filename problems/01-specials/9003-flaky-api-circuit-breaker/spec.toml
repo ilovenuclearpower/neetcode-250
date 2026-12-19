@@ -1,0 +1,25 @@
+kind = "design"
+class = "CircuitBreaker"
+ctor = [{ name = "failureThreshold", type = "int" }, { name = "cooldown", type = "int" }]
+large = 3
+
+hints = [
+  "Brute force: keep a log of every call, and on each call replay the whole log from the start to work out the current state. Slow, but very hard to get wrong.",
+  "Optimal: it's a state machine. Which few variables fully describe where you are? (State, consecutive failures, when it opened.)",
+]
+
+[[methods]]
+name = "allowRequest"
+mutates = true  # it can move open -> half_open, so Rust needs &mut self
+params = [{ name = "now", type = "int" }]
+returns = "bool"
+
+[[methods]]
+name = "recordResult"
+params = [{ name = "success", type = "bool" }, { name = "now", type = "int" }]
+returns = "void"
+
+[[methods]]
+name = "state"
+params = []
+returns = "string"

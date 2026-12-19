@@ -1,0 +1,8 @@
+method = "maxProfit"
+params = [{ name = "prices", type = "int[]" }]
+returns = "int"
+
+hints = [
+  "Brute force: on each day you either hold a share or you don't. Try both choices recursively.",
+  "Draw the price chart. Any profit from a long climb equals the sum of its single-day climbs. So which single-day moves do you want?",
+]

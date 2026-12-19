@@ -1,0 +1,9 @@
+[package]
+name = "p0041-first-missing-positive"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0041-first-missing-positive"
+path = "src/main.rs"

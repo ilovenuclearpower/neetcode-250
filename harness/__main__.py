@@ -1,0 +1,244 @@
+"""neet: the NeetCode 250 practice harness.
+
+    neet                     the dashboard (grid, levels, next quest)
+    neet next                pick up your next quest
+    neet show [problem]      the problem card: summary, examples, your progress
+    neet start [problem]     start the speedrun timer
+    neet grade [problem] [stage ...]
+                             run the tests; stages: brute optimal notes rust java cpp
+    neet hint [problem]      reveal the next hint (cancels the speedrun bonus)
+    neet lc [problem]        mark it accepted on LeetCode (honor system)
+    neet zone [zone]         every problem in a zone with its quest row
+    neet badges              badges earned and still to get
+    neet log                 recent XP
+    neet goal <xp>           set your weekly XP goal
+    neet sync                create any missing stub files
+
+A problem can be a LeetCode number (1), a slug (two-sum) or part of a title
+("anagram"). Leave it out to mean the problem you're on.
+"""
+from __future__ import annotations
+
+import argparse
+import random
+import sys
+
+from rich.text import Text
+
+from . import dashboard as ui
+from .game import PAR_MINUTES, Progress, stamp
+from .grade import (STAGES, TRANSLATIONS, Oracle, grade_brute, grade_notes, grade_optimal,
+                    grade_translation)
+from .spec import ROOT, Problem
+from .stubs import sync_all, sync_problem
+
+console = ui.console
+
+
+def resolve(prog: Progress, key: str | None, need_ready: bool = True) -> Problem:
+    if key:
+        p = prog.cat.find(key)
+    else:
+        p = prog.next_problem()
+        if p is None:
+            raise SystemExit("Nothing left to do in the ready zones. Ask Claude to build the next one!")
+    if need_ready and not p.ready:
+        raise SystemExit(f"{p.lc}. {p.title} isn't built yet (it's in {p.zone}).")
+    return p
+
+
+def cmd_dashboard(prog: Progress, a) -> None:
+    ui.show_dashboard(prog)
+
+
+def cmd_next(prog: Progress, a) -> None:
+    p = prog.next_problem()
+    if p is None:
+        console.print("Every ready problem is complete. Time for a new zone!")
+        return
+    prog.d["current"] = p.lc
+    prog.save()
+    ui.show_problem(prog, p)
+
+
+def cmd_show(prog: Progress, a) -> None:
+    p = resolve(prog, a.problem, need_ready=False)
+    ui.show_problem(prog, p)
+
+
+def cmd_start(prog: Progress, a) -> None:
+    p = resolve(prog, a.problem)
+    sync_problem(p)
+    prog.d["current"] = p.lc
+    prog.d["timer"] = {"lc": p.lc, "start": stamp()}
+    prog.save()
+    ui.show_problem(prog, p)
+    console.print(Text(f"⏱  Timer started. Pass Optimal within {PAR_MINUTES[p.difficulty]} min "
+                       "with no hints for the speedrun bonus.", style="bold #ffcc33"))
+
+
+def cmd_hint(prog: Progress, a) -> None:
+    p = resolve(prog, a.problem)
+    hints = p.spec.hints
+    used = prog.d["hints"].get(str(p.lc), 0)
+    if not hints:
+        console.print("No hints written for this one. Try describing the brute force out loud first.")
+        return
+    if used >= len(hints):
+        console.print(Text("That was the last hint. Here they all are again:", style="dim"))
+        n = len(hints)
+    else:
+        n = used + 1
+        prog.d["hints"][str(p.lc)] = n
+        prog.save()
+    for i, h in enumerate(hints[:n], 1):
+        console.print(Text(f"Hint {i}/{len(hints)}: ", style="bold #ffcc33") + Text(h))
+
+
+def cmd_lc(prog: Progress, a) -> None:
+    p = resolve(prog, a.problem)
+    if p.custom:
+        raise SystemExit("Specials aren't on LeetCode, so there's nothing to verify there.")
+    if not prog.has(p, "optimal"):
+        raise SystemExit("Pass your own Optimal tests first, then submit on LeetCode.")
+    _apply(prog, p, ["lc"], animate=not a.no_animation)
+
+
+def cmd_zone(prog: Progress, a) -> None:
+    if a.zone:
+        key = a.zone.lower()
+        zones = [z for z in prog.cat.zones if key in z.lower()]
+        if not zones:
+            raise SystemExit(f"No zone matches {a.zone!r}. Zones: {', '.join(prog.cat.zones)}")
+        zone = zones[0]
+    else:
+        p = prog.next_problem()
+        zone = p.zone if p else prog.cat.zones[0]
+    ui.show_zone(prog, zone)
+
+
+def cmd_badges(prog: Progress, a) -> None:
+    ui.show_badges(prog)
+
+
+def cmd_log(prog: Progress, a) -> None:
+    for e in prog.d["events"][-a.n:]:
+        console.print(Text(f"{e['at'][:16].replace('T', ' ')}  ", style="dim") +
+                      Text(f"+{e['xp']:<4}", style="bold #c3e88d") + Text(e["what"]))
+
+
+def cmd_goal(prog: Progress, a) -> None:
+    prog.d["weekly_goal"] = max(1, a.xp)
+    prog.save()
+    console.print(f"Weekly goal set to {a.xp} XP.")
+
+
+def cmd_sync(prog: Progress, a) -> None:
+    created = sync_all()
+    for c in created:
+        console.print(f"created {c.relative_to(ROOT)}")
+    console.print(f"{len(created)} files created.")
+
+
+def _apply(prog: Progress, p: Problem, new_stages: list[str], animate: bool) -> None:
+    """Record newly passed stages and celebrate them."""
+    new_stages = [s for s in new_stages if not prog.has(p, s)]
+    if not new_stages:
+        return
+    xp_before = prog.xp
+    zone_before = ui.zone_fraction(prog, p.zone)
+    events = []
+    for s in new_stages:
+        events += prog.record(p, s)
+    badges = prog.check_badges()
+    prog.save()
+    ui.celebrate(prog, p, new_stages, events, xp_before, zone_before, badges, animate)
+
+
+def cmd_grade(prog: Progress, a) -> None:
+    p = resolve(prog, a.problem)
+    sync_problem(p)
+    prog.d["current"] = p.lc
+    wanted = a.stages or [s for s in STAGES if s != "lc"]
+    bad = [s for s in wanted if s not in STAGES or s == "lc"]
+    if bad:
+        raise SystemExit(f"Unknown stage {bad[0]!r}. Stages: brute optimal notes rust java cpp")
+    seed = a.seed if a.seed is not None else random.randrange(1_000_000)
+    oracle = Oracle(p, seed)
+    console.print(Text(f"Grading {p.lc}. {p.title}", style="bold") + Text(f"   seed {seed}", style="dim"))
+
+    results = []
+    passed = []
+    with console.status("brute force…"):
+        if "brute" in wanted:
+            r = grade_brute(p)
+            results.append(r)
+    with console.status("optimal: examples, random tests against your brute force, big inputs…"):
+        if "optimal" in wanted:
+            r = grade_optimal(p, oracle)
+            results.append(r)
+    for r in results:
+        if r.status == "pass":
+            passed.append(r.stage)
+    if "notes" in wanted:
+        r = grade_notes(p, prog.has(p, "optimal") or "optimal" in passed)
+        results.append(r)
+        if r.status == "pass":
+            passed.append("notes")
+
+    # Translations unlock once Optimal and Notes are passed (now or before).
+    unlocked = (prog.has(p, "optimal") or "optimal" in passed) and (prog.has(p, "notes") or "notes" in passed)
+    for lang in TRANSLATIONS:
+        if lang in wanted:
+            with console.status(f"{lang}: compiling and testing…"):
+                r = grade_translation(p, lang, oracle, unlocked)
+            results.append(r)
+            if r.status == "pass":
+                passed.append(lang)
+
+    ui.tier_lines(results)
+    prog.save()
+    if any(r.status == "fail" for r in results):
+        console.print(Text(f"Reproduce this exact run with: neet grade {p.lc} --seed {seed}", style="dim"))
+    _apply(prog, p, [s for s in STAGES if s in passed], animate=not a.no_animation)
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(prog="neet", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--no-animation", action="store_true", help="skip the celebration animations")
+    sub = ap.add_subparsers(dest="cmd")
+    sub.add_parser("next")
+    for name in ("show", "start", "hint", "lc"):
+        sp = sub.add_parser(name)
+        sp.add_argument("problem", nargs="?")
+    g = sub.add_parser("grade")
+    g.add_argument("problem", nargs="?")
+    g.add_argument("stages", nargs="*")
+    g.add_argument("--seed", type=int)
+    z = sub.add_parser("zone")
+    z.add_argument("zone", nargs="?")
+    sub.add_parser("badges")
+    lg = sub.add_parser("log")
+    lg.add_argument("-n", type=int, default=20)
+    gl = sub.add_parser("goal")
+    gl.add_argument("xp", type=int)
+    sub.add_parser("sync")
+    a = ap.parse_args(argv)
+
+    # `neet grade rust` means "grade the current problem's Rust", not a problem called rust.
+    if a.cmd == "grade" and a.problem in STAGES:
+        a.stages = [a.problem, *a.stages]
+        a.problem = None
+
+    prog = Progress()
+    handlers = {None: cmd_dashboard, "next": cmd_next, "show": cmd_show, "start": cmd_start,
+                "grade": cmd_grade, "hint": cmd_hint, "lc": cmd_lc, "zone": cmd_zone, "badges": cmd_badges,
+                "log": cmd_log, "goal": cmd_goal, "sync": cmd_sync}
+    try:
+        handlers[a.cmd](prog, a)
+    except KeyboardInterrupt:
+        sys.exit(130)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,12 @@
+kind = "codec"
+class = "Codec"
+encode = { name = "encode", params = [{ name = "strs", type = "List<string>" }], returns = "string" }
+decode = { name = "decode", params = [{ name = "s", type = "string" }], returns = "List<string>" }
+# Any encoding that round-trips is correct, so there's no brute force to compare against.
+brute = false
+large = 2
+
+hints = [
+  "Joining with a delimiter breaks as soon as a string contains the delimiter. What extra information would make decoding unambiguous?",
+  "Put each string's length in front of it, then a separator: \"5#hello\". The decoder reads digits up to '#', then exactly that many characters.",
+]

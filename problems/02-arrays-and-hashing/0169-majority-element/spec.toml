@@ -1,0 +1,8 @@
+method = "majorityElement"
+params = [{ name = "nums", type = "int[]" }]
+returns = "int"
+
+hints = [
+  "Counting with a hash map is O(n) time and O(n) space. Can you do O(1) space?",
+  "Pair each majority element off against a different element. Who is left standing? (Look up Boyer-Moore voting once you've thought about it.)",
+]

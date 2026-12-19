@@ -1,0 +1,121 @@
+# neetcode-250
+
+A practice harness for the [NeetCode 250](https://neetcode.io/practice), plus a
+**Specials** zone of interview topics: solve each problem in Python first,
+write down why it works, then translate it to Java, Rust and C++ (Java first: it may be the interview language). Everything
+is tested offline, and a grid that fills in tracks how far you've got.
+
+```
+neet            # the dashboard
+neet next       # what to do now
+neet grade      # test your work on the current problem
+```
+
+## Setup
+
+On the study box everything is already installed by the NixOS config
+(`home/development.nix`). Elsewhere: `nix develop` (or `direnv allow` once,
+with direnv installed).
+
+Put `bin/` on your PATH, or run `./bin/neet`. The devShell and `.envrc` do
+that for you.
+
+## The loop
+
+Every problem is a quest with seven steps:
+
+| Step | File | Passes when |
+|---|---|---|
+| **Brute** | `python/brute.py` | it passes the examples. Slow is fine. |
+| **Optimal** | `python/solution.py` | it passes the examples, **agrees with your brute force** on hundreds of random inputs, and is fast enough on big ones |
+| **Notes** | `notes.md` | every section is filled in (unlocks after Optimal) |
+| **Java** | `java/Solution.java` | it matches your Python on the same inputs, and is fast enough |
+| **Rust** | `rust/src/solution.rs` | same |
+| **C++** | `cpp/solution.hpp` | same, with AddressSanitizer catching memory bugs |
+| **LeetCode** | | you ran `neet lc` after it was accepted there (bonus) |
+
+The translations unlock once Optimal and Notes are done. That's on purpose:
+if you can't explain why it works, translating it is just syntax.
+
+### Why write a brute force?
+
+It's the answer key. You'll trust the obviously correct slow version, and the
+grader uses it to check your clever version on hundreds of random inputs.
+Competitive programmers call this stress testing. Your Python answers then
+become the answer key for your translations, so nobody has to hand you a
+solution.
+
+### Big inputs
+
+Speed tests often use inputs **bigger than LeetCode's limits**, so that an
+O(n^2) algorithm fails even in C++. If a speed test fails, check your
+complexity before you start micro-optimizing.
+
+### When a test fails
+
+The grader prints the **smallest** failing input, what it expected, and what
+you returned. Random tests use a new seed each run; the failure message shows
+how to repeat the exact run: `neet grade 1 --seed 12345`.
+
+## Commands
+
+```
+neet                     dashboard: grid, level, weekly goal, next quest
+neet next                pick up your next quest
+neet show [problem]      problem card: summary, examples, your progress
+neet start [problem]     start the speedrun timer
+neet grade [problem] [stage ...]
+                         test; stages: brute optimal notes rust java cpp
+neet grade rust          just the Rust translation of the current problem
+neet hint [problem]      next hint (cancels the speedrun bonus)
+neet lc [problem]        mark accepted on LeetCode
+neet zone [zone]         a zone's problems and their quest rows
+neet badges              badges earned and still locked
+neet log                 recent XP
+neet goal 500            weekly XP goal
+neet sync                create any missing stub files (never overwrites)
+```
+
+A problem can be its LeetCode number (`1`), slug (`two-sum`) or part of its
+title (`anagram`). Leave it out to mean the one you're on.
+
+## XP
+
+- Stage XP is difficulty base (Easy 10, Medium 20, Hard 40) times the stage
+  weight: Brute 1, Optimal 2, Notes 1, each translation 1.5, LeetCode 1.
+- **Polyglot**: all four languages on one problem, +2x base.
+- **Speedrun**: Optimal passes within par time (15/25/40 min) of
+  `neet start`, with no hints, +1x base.
+- **Zone clear** +250, **language sweep** of a zone +100.
+- There's a weekly goal instead of a daily streak, on purpose: missing a day
+  shouldn't feel like losing everything.
+
+`progress.json` is your save file. Commit it.
+
+## Pasting into LeetCode
+
+Each solution file has one line that only exists for the local harness:
+
+- Rust: `use super::*;`
+- C++: `#include "neet_prelude.hpp"`
+
+Leave that line out and the rest is exactly what LeetCode expects.
+Java's `import java.util.*;` and Python's imports are fine to keep.
+
+## Layout
+
+```
+catalog.json            the 250 + Specials, in roadmap order
+problems/<zone>/<id>-<slug>/
+  README.md             the problem, in our own words, with a link
+  spec.toml             signature, grading rules, hints
+  cases.json            hand-written examples and edge cases
+  gen.py                random input generator (small and big)
+  check.py              custom checker, when many answers are valid
+  python/ rust/ java/ cpp/ notes.md   your work
+harness/                the grader, code generators, dashboard
+runtime/                ListNode/TreeNode and I/O for each language
+```
+
+Problems are added zone by zone. Ones that aren't built yet show as `·` on
+the grid.

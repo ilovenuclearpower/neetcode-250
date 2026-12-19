@@ -1,0 +1,8 @@
+method = "containsDuplicate"
+params = [{ name = "nums", type = "int[]" }]
+returns = "bool"
+
+hints = [
+  "The brute force compares every pair. What would you need to remember to check each number only once?",
+  "Which data structure answers \"have I seen x before?\" in O(1) on average?",
+]

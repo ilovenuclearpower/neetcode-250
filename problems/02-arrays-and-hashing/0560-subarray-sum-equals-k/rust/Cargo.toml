@@ -1,0 +1,9 @@
+[package]
+name = "p0560-subarray-sum-equals-k"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0560-subarray-sum-equals-k"
+path = "src/main.rs"

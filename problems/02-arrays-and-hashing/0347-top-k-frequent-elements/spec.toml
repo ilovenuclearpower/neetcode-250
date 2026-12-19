@@ -1,0 +1,9 @@
+method = "topKFrequent"
+params = [{ name = "nums", type = "int[]" }, { name = "k", type = "int" }]
+returns = "int[]"
+compare = "unordered"
+
+hints = [
+  "First count how often each value appears. Then the question is: how do you pick the k biggest counts?",
+  "Sorting the counts is O(n log n). A count can't exceed n, so try buckets indexed by count (bucket sort).",
+]

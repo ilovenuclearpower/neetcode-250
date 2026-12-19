@@ -1,0 +1,15 @@
+method = "sortColors"
+params = [{ name = "nums", type = "int[]", mut = true }]
+returns = "void"
+emit = ["nums"]
+
+hints = [
+  "Two passes is easy: count the 0s, 1s and 2s, then overwrite. Can you do it in one pass?",
+  "Keep three regions: 0s at the front, 2s at the back, unknown in the middle. Three pointers: low, mid, high. (The Dutch national flag problem.)",
+]
+
+[forbid]
+python = ["sorted(", ".sort(", "heapq"]
+rust = [".sort(", ".sort_unstable", ".sort_by", "BinaryHeap"]
+java = ["Arrays.sort", "Collections.sort", ".sort(", "PriorityQueue"]
+cpp = ["std::sort", " sort(", "stable_sort", "priority_queue", "make_heap"]

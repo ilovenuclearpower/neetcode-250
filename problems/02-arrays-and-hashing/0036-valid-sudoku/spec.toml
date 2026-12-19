@@ -1,0 +1,10 @@
+method = "isValidSudoku"
+params = [{ name = "board", type = "char[][]" }]
+returns = "bool"
+# The board is always 9x9, so there's no speed tier.
+large = 0
+
+hints = [
+  "There are 27 groups to check: 9 rows, 9 columns, 9 boxes. A group is valid if no digit repeats in it.",
+  "Which box is cell (r, c) in? Try (r / 3) * 3 + c / 3. One pass can fill a seen-set for each row, column and box at the same time.",
+]

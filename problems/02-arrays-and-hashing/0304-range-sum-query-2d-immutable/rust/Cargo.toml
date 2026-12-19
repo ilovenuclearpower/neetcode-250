@@ -1,0 +1,9 @@
+[package]
+name = "p0304-range-sum-query-2d-immutable"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0304-range-sum-query-2d-immutable"
+path = "src/main.rs"

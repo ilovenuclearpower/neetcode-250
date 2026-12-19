@@ -1,0 +1,9 @@
+method = "groupAnagrams"
+params = [{ name = "strs", type = "string[]" }]
+returns = "List<List<string>>"
+compare = "unordered_deep"
+
+hints = [
+  "Anagrams look different but share something. What could you compute from a word so that all its anagrams give the same value?",
+  "Use that value as a hash map key. Sorting the letters works; so does a 26-slot letter count turned into a key.",
+]

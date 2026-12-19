@@ -1,0 +1,8 @@
+method = "subarraySum"
+params = [{ name = "nums", type = "int[]" }, { name = "k", type = "int" }]
+returns = "int"
+
+hints = [
+  "The sum of nums[i..j] is prefix[j+1] - prefix[i]. So you're counting pairs of prefix sums that differ by exactly k.",
+  "Walk left to right keeping a hash map from prefix sum to how many times you've seen it. Don't forget the empty prefix (sum 0, seen once). Two pointers don't work here: why not?",
+]

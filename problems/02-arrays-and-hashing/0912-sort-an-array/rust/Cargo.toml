@@ -1,0 +1,9 @@
+[package]
+name = "p0912-sort-an-array"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0912-sort-an-array"
+path = "src/main.rs"

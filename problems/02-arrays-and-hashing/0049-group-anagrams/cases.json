@@ -1,0 +1,8 @@
+[
+  {"in": {"strs": ["eat", "tea", "tan", "ate", "nat", "bat"]}, "out": [["bat"], ["nat", "tan"], ["ate", "eat", "tea"]]},
+  {"in": {"strs": [""]}, "out": [[""]]},
+  {"in": {"strs": ["a"]}, "out": [["a"]]},
+  {"in": {"strs": ["", ""]}, "out": [["", ""]]},
+  {"in": {"strs": ["ab", "ba", "abc", "cab", "bca", "x"]}, "out": [["ab", "ba"], ["abc", "cab", "bca"], ["x"]]},
+  {"in": {"strs": ["aab", "abb"]}, "out": [["aab"], ["abb"]]}
+]

@@ -1,0 +1,9 @@
+[package]
+name = "p0075-sort-colors"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0075-sort-colors"
+path = "src/main.rs"

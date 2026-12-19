@@ -1,0 +1,8 @@
+method = "longestCommonPrefix"
+params = [{ name = "strs", type = "string[]" }]
+returns = "string"
+
+hints = [
+  "The answer can't be longer than the shortest string.",
+  "Compare column by column: character 0 of every string, then character 1, and stop at the first mismatch.",
+]

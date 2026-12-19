@@ -1,0 +1,9 @@
+method = "majorityElement"
+params = [{ name = "nums", type = "int[]" }]
+returns = "List<int>"
+compare = "unordered"
+
+hints = [
+  "How many different values can each appear more than n/3 times? That number is small.",
+  "Boyer-Moore voting with two candidates and two counters, then a second pass to confirm each candidate really appears more than n/3 times.",
+]

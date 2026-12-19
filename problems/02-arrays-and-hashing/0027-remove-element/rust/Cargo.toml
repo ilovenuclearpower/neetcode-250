@@ -1,0 +1,9 @@
+[package]
+name = "p0027-remove-element"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0027-remove-element"
+path = "src/main.rs"

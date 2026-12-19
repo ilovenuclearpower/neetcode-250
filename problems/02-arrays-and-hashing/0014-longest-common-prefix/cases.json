@@ -1,0 +1,8 @@
+[
+  {"in": {"strs": ["flower", "flow", "flight"]}, "out": "fl"},
+  {"in": {"strs": ["dog", "racecar", "car"]}, "out": ""},
+  {"in": {"strs": ["interview"]}, "out": "interview"},
+  {"in": {"strs": ["", "abc"]}, "out": ""},
+  {"in": {"strs": ["abc", "abc", "abc"]}, "out": "abc"},
+  {"in": {"strs": ["ab", "a"]}, "out": "a"}
+]

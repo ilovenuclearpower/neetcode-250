@@ -1,0 +1,16 @@
+method = "firstMissingPositive"
+params = [{ name = "nums", type = "int[]" }]
+returns = "int"
+large = 3
+
+# O(n) time with O(1) extra space: no sorting and no hash sets.
+hints = [
+  "With n numbers, the answer is always somewhere in 1..n+1. Values outside 1..n can be ignored.",
+  "Use the array itself as the lookup table: try to put each value v into slot v-1 by swapping, then scan for the first slot that holds the wrong value.",
+]
+
+[forbid]
+python = ["set(", "dict(", "Counter", "defaultdict", "sorted(", ".sort(", "frozenset"]
+rust = ["HashSet", "HashMap", "BTreeSet", "BTreeMap", ".sort(", ".sort_unstable", ".sort_by"]
+java = ["HashSet", "HashMap", "TreeSet", "TreeMap", "Arrays.sort", "Collections.sort", ".sort(", "Set<", "Map<"]
+cpp = ["unordered_set", "unordered_map", "set<", "map<", "std::sort", " sort("]

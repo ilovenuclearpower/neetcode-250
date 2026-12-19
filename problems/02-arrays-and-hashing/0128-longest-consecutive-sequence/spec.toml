@@ -1,0 +1,15 @@
+method = "longestConsecutive"
+params = [{ name = "nums", type = "int[]" }]
+returns = "int"
+
+# Sorting makes it easy but O(n log n); the problem asks for O(n).
+hints = [
+  "Put everything in a hash set. From any number x you can walk x+1, x+2, ... But if you walk from every number, a long run costs O(n^2).",
+  "Only start walking from x if x-1 is NOT in the set: then x is the start of a run, and each number gets walked over once.",
+]
+
+[forbid]
+python = ["sorted(", ".sort(", "heapq"]
+rust = [".sort(", ".sort_unstable", ".sort_by", "BinaryHeap", "BTreeSet", "BTreeMap"]
+java = ["Arrays.sort", "Collections.sort", ".sort(", "PriorityQueue", "TreeSet", "TreeMap", ".sorted("]
+cpp = ["std::sort", " sort(", "stable_sort", "priority_queue", "set<int>", "map<int"]

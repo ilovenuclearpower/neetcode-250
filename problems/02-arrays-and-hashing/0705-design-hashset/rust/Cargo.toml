@@ -1,0 +1,9 @@
+[package]
+name = "p0705-design-hashset"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0705-design-hashset"
+path = "src/main.rs"

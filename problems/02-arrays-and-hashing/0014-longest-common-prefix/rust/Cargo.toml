@@ -1,0 +1,9 @@
+[package]
+name = "p0014-longest-common-prefix"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0014-longest-common-prefix"
+path = "src/main.rs"

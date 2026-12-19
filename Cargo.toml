@@ -1,0 +1,12 @@
+# One small crate per problem, all in one workspace so rust-analyzer sees
+# every problem and builds share one target/ directory. No dependencies:
+# everything builds offline.
+[workspace]
+resolver = "2"
+members = ["problems/*/*/rust"]
+
+[profile.release]
+# Keep integer overflow checks on, like a debug build: an i32 overflow
+# should fail loudly here instead of silently passing.
+overflow-checks = true
+debug-assertions = true

@@ -1,0 +1,9 @@
+[package]
+name = "p0128-longest-consecutive-sequence"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0128-longest-consecutive-sequence"
+path = "src/main.rs"

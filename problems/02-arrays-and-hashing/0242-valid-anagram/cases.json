@@ -1,0 +1,8 @@
+[
+  {"in": {"s": "anagram", "t": "nagaram"}, "out": true},
+  {"in": {"s": "rat", "t": "car"}, "out": false},
+  {"in": {"s": "ab", "t": "a"}, "out": false},
+  {"in": {"s": "a", "t": "a"}, "out": true},
+  {"in": {"s": "aab", "t": "abb"}, "out": false},
+  {"in": {"s": "listen", "t": "silent"}, "out": true}
+]

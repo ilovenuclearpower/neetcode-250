@@ -1,0 +1,31 @@
+kind = "design"
+class = "MyHashSet"
+ctor = []
+large = 3
+
+hints = [
+  "Keys are at most 10^6. What's the simplest structure that could answer contains() in O(1)? What does it cost in memory?",
+  "For a real hash set: an array of buckets, bucket = key % size, and a small list per bucket to handle collisions.",
+]
+
+[[methods]]
+name = "add"
+params = [{ name = "key", type = "int" }]
+returns = "void"
+
+[[methods]]
+name = "remove"
+params = [{ name = "key", type = "int" }]
+returns = "void"
+
+[[methods]]
+name = "contains"
+params = [{ name = "key", type = "int" }]
+returns = "bool"
+
+# The point is to build the hash table yourself.
+[forbid]
+python = ["set(", "dict(", "defaultdict", "Counter", "OrderedDict"]
+rust = ["HashSet", "HashMap", "BTreeSet", "BTreeMap"]
+java = ["HashSet", "HashMap", "TreeSet", "TreeMap", "Hashtable", "LinkedHashMap", "Set<", "Map<"]
+cpp = ["unordered_set", "unordered_map", "set<", "map<"]

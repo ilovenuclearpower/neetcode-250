@@ -1,0 +1,8 @@
+method = "isAnagram"
+params = [{ name = "s", type = "string" }, { name = "t", type = "string" }]
+returns = "bool"
+
+hints = [
+  "Two words are anagrams exactly when they use the same letters the same number of times.",
+  "Sorting both strings works in O(n log n). With only 26 possible letters, can you count instead?",
+]

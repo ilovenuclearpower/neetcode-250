@@ -1,0 +1,9 @@
+[
+  {"in": {"strs": ["neet", "code", "love", "you"]}},
+  {"in": {"strs": ["we", "say", ":", "yes"]}},
+  {"in": {"strs": []}},
+  {"in": {"strs": [""]}},
+  {"in": {"strs": ["", ""]}},
+  {"in": {"strs": ["5#hello", "#", "##", "12#"]}},
+  {"in": {"strs": ["a,b", " ", "line\nbreak", "tab\there"]}}
+]

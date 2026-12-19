@@ -1,0 +1,10 @@
+method = "twoSum"
+params = [{ name = "nums", type = "int[]" }, { name = "target", type = "int" }]
+returns = "int[]"
+compare = "unordered"
+large = 3
+
+hints = [
+  "The brute force checks every pair. For a fixed nums[i], what exact value are you hoping to find somewhere else?",
+  "Could you remember what you've already seen, in a way that answers \"have I seen value x, and where?\" in O(1)?",
+]

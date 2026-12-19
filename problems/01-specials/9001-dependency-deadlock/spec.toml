@@ -1,0 +1,12 @@
+method = "findCycle"
+params = [{ name = "n", type = "int" }, { name = "edges", type = "int[][]" }]
+returns = "int[]"
+compare = "custom"
+large = 3
+limit_py = 3.0
+
+hints = [
+  "Brute force: for each service, search from it and see whether you can get back to where you started.",
+  "One DFS can do it: color nodes white (unvisited), gray (on the current path), black (finished). Meeting a gray node means you've closed a loop.",
+  "To return the cycle itself, remember each node's parent on the DFS path and walk back from the node where you found the gray one. On 200,000 nodes, will your recursion survive? (It does here; think about whether it would in production.)",
+]

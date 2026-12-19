@@ -1,0 +1,9 @@
+[package]
+name = "p0049-group-anagrams"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0049-group-anagrams"
+path = "src/main.rs"

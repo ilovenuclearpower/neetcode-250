@@ -1,0 +1,15 @@
+method = "productExceptSelf"
+params = [{ name = "nums", type = "int[]" }]
+returns = "int[]"
+
+# No division: that's the whole puzzle. (Comments are ignored by this check.)
+hints = [
+  "answer[i] = (product of everything left of i) x (product of everything right of i).",
+  "Build the left products in one pass and the right products in a second pass going backwards. Can you do the second pass without a second array?",
+]
+
+[forbid]
+python = ["/"]
+rust = ["/"]
+java = ["/"]
+cpp = ["/"]

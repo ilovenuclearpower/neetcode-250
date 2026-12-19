@@ -1,0 +1,11 @@
+method = "getConcatenation"
+params = [{ name = "nums", type = "int[]" }]
+returns = "int[]"
+# The straightforward answer is already optimal, so there is no brute force stage.
+brute = false
+large = 3
+
+hints = [
+  "How long is the answer? Create it at that size first.",
+  "Position i and position i + n of the answer hold the same value.",
+]

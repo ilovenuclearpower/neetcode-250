@@ -1,0 +1,9 @@
+[package]
+name = "p9002-flaky-api-ttl-lru-cache"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p9002-flaky-api-ttl-lru-cache"
+path = "src/main.rs"

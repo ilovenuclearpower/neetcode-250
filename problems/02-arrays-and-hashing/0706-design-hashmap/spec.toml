@@ -1,0 +1,30 @@
+kind = "design"
+class = "MyHashMap"
+ctor = []
+large = 3
+
+hints = [
+  "If you built Design HashSet, this is the same buckets with a value stored next to each key.",
+  "put() on a key that's already there must overwrite, not add a second entry.",
+]
+
+[[methods]]
+name = "put"
+params = [{ name = "key", type = "int" }, { name = "value", type = "int" }]
+returns = "void"
+
+[[methods]]
+name = "get"
+params = [{ name = "key", type = "int" }]
+returns = "int"
+
+[[methods]]
+name = "remove"
+params = [{ name = "key", type = "int" }]
+returns = "void"
+
+[forbid]
+python = ["set(", "dict(", "defaultdict", "Counter", "OrderedDict"]
+rust = ["HashSet", "HashMap", "BTreeSet", "BTreeMap"]
+java = ["HashSet", "HashMap", "TreeSet", "TreeMap", "Hashtable", "LinkedHashMap", "Set<", "Map<"]
+cpp = ["unordered_set", "unordered_map", "set<", "map<"]

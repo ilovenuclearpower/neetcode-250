@@ -1,0 +1,9 @@
+[package]
+name = "p0706-design-hashmap"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0706-design-hashmap"
+path = "src/main.rs"

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# The NeetCode 250 harness. Put this folder's bin/ on your PATH (the flake's
+# devShell and .envrc do it for you), or run ./bin/neet from the repo root.
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+cd "$here" && exec python3 -m harness "$@"

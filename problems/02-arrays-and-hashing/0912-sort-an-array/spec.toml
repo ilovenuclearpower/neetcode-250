@@ -1,0 +1,17 @@
+method = "sortArray"
+params = [{ name = "nums", type = "int[]" }]
+returns = "int[]"
+large = 3
+limit_py = 4.0
+
+# Write the sort yourself: no library sorts or heaps in the optimal solution.
+hints = [
+  "You need O(n log n). The classic choices are merge sort, heap sort and quicksort. Which one has a guaranteed worst case?",
+  "Merge sort: sort each half recursively, then merge two sorted lists with two pointers.",
+]
+
+[forbid]
+python = ["sorted(", ".sort(", "heapq"]
+rust = [".sort(", ".sort_unstable", ".sort_by", "BinaryHeap", "BTreeMap", "BTreeSet"]
+java = ["Arrays.sort", "Collections.sort", ".sort(", "PriorityQueue", "TreeMap", "TreeSet", ".sorted("]
+cpp = ["std::sort", " sort(", "stable_sort", "priority_queue", "make_heap", "sort_heap", "multiset"]
