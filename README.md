@@ -8,6 +8,7 @@ is tested offline, and a grid that fills in tracks how far you've got.
 ```
 neet            # the dashboard
 neet next       # what to do now
+neet run        # run your code on the examples and see what it prints
 neet grade      # test your work on the current problem
 ```
 
@@ -51,6 +52,20 @@ Speed tests often use inputs **bigger than LeetCode's limits**, so that an
 O(n^2) algorithm fails even in C++. If a speed test fails, check your
 complexity before you start micro-optimizing.
 
+### Debugging with print
+
+`print()` / `System.out.println` / `println!` / `cout` all work. `neet run`
+shows exactly what your code printed for each example, next to its answer:
+
+```
+neet run                         # the stage you're on, all examples
+neet run brute --case 2          # just example 2
+neet run java --input '{"n": 3, "edges": [[0, 1], [1, 0]]}'
+```
+
+`neet run` never touches your progress; `neet grade` is the real test (it
+ignores prints).
+
 ### When a test fails
 
 The grader prints the **smallest** failing input, what it expected, and what
@@ -64,8 +79,11 @@ neet                     dashboard: grid, level, weekly goal, next quest
 neet next                pick up your next quest
 neet show [problem]      problem card: summary, examples, your progress
 neet start [problem]     start the speedrun timer
+neet run [problem] [which] [--case 1,3] [--input JSON] [--random N]
+                         run on the examples and show prints + answers;
+                         which: brute python java rust cpp (default: what you're on)
 neet grade [problem] [stage ...]
-                         test; stages: brute optimal notes rust java cpp
+                         test; stages: brute optimal notes java rust cpp
 neet grade rust          just the Rust translation of the current problem
 neet hint [problem]      next hint (cancels the speedrun bonus)
 neet lc [problem]        mark accepted on LeetCode

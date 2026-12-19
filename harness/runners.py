@@ -21,6 +21,7 @@ from .wiretypes import Ty, decode, encode
 
 BUILD = ROOT / ".build"
 STUB_MARK = "neet: replace me"
+MARK = "@@NEET@@ "  # starts every answer line; anything else on stdout is the solution's own output
 
 
 @dataclass
@@ -29,6 +30,9 @@ class RunResult:
     ns: list = field(default_factory=list)     # time your code took, per case
     status: str = "ok"                         # ok | compile | runtime | timeout
     detail: str = ""                           # compiler or crash output
+    logs: list = field(default_factory=list)   # what your code printed, per finished case
+    tail_log: str = ""                         # printed after the last finished case (the crash case)
+    stderr: str = ""
 
     @property
     def ok(self) -> bool:
@@ -110,7 +114,7 @@ def wire_input(prob: Problem, inputs: list) -> str:
 def parse_line(prob: Problem, inp, line: str):
     spec = prob.spec
     toks = line.split()
-    assert toks[0] == "OK" and toks[-1].startswith("@"), f"bad driver output: {line[:200]}"
+    assert toks and toks[0] == "OK" and toks[-1].startswith("@"), f"bad driver output: {line[:200]}"
     ns = int(toks[-1][1:])
     it = iter(toks[1:-1])
     if spec.kind == "function":
@@ -218,16 +222,28 @@ def run(prob: Problem, lang: str, inputs: list, timeout: float, role: str = "sol
         stderr = e.stderr.decode() if isinstance(e.stderr, bytes) else (e.stderr or "")
         code, timed_out = None, True
 
-    res = RunResult()
-    for i, line in enumerate(l for l in stdout.splitlines() if l.strip()):
+    res = RunResult(stderr=stderr)
+    printed: list[str] = []
+    for line in stdout.splitlines():
+        at = line.find(MARK)
+        if at < 0:
+            printed.append(line)
+            continue
+        if at > 0:
+            printed.append(line[:at])
+        payload = line[at + len(MARK):]
+        i = len(res.outs)
         if lang == "python":
-            d = json.loads(line)
+            d = json.loads(payload)
             res.outs.append(d["out"])
             res.ns.append(d["ns"])
         else:
-            out, ns = parse_line(prob, inputs[i], line)
+            out, ns = parse_line(prob, inputs[i], payload)
             res.outs.append(out)
             res.ns.append(ns)
+        res.logs.append("\n".join(printed).strip("\n"))
+        printed = []
+    res.tail_log = "\n".join(printed).strip("\n")
     if timed_out:
         res.status, res.detail = "timeout", stderr
     elif code != 0 or len(res.outs) < len(inputs):

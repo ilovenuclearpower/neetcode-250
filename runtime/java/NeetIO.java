@@ -71,7 +71,7 @@ public final class NeetIO {
     // ---- writing ----
     private void push(String t) { buf.append(' ').append(t); }
 
-    public void beginCase() { buf.append("OK"); }
+    public void beginCase() { buf.append("\n@@NEET@@ OK"); }
     public void endCase(long ns) {
         buf.append(" @").append(ns).append('\n');
         out.print(buf);

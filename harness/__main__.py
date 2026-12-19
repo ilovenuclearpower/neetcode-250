@@ -4,8 +4,11 @@
     neet next                pick up your next quest
     neet show [problem]      the problem card: summary, examples, your progress
     neet start [problem]     start the speedrun timer
+    neet run [problem] [which] [--case 1,3] [--input JSON] [--random N]
+                             run your code on the examples and SHOW what it prints;
+                             which: brute python java rust cpp (default: what you're on)
     neet grade [problem] [stage ...]
-                             run the tests; stages: brute optimal notes rust java cpp
+                             run the tests; stages: brute optimal notes java rust cpp
     neet hint [problem]      reveal the next hint (cancels the speedrun bonus)
     neet lc [problem]        mark it accepted on LeetCode (honor system)
     neet zone [zone]         every problem in a zone with its quest row
@@ -93,6 +96,84 @@ def cmd_hint(prog: Progress, a) -> None:
         prog.save()
     for i, h in enumerate(hints[:n], 1):
         console.print(Text(f"Hint {i}/{len(hints)}: ", style="bold #ffcc33") + Text(h))
+
+
+RUN_TARGETS = {"brute": ("python", "brute"), "python": ("python", "solution"), "optimal": ("python", "solution"),
+               "py": ("python", "solution"), "java": ("java", "solution"), "rust": ("rust", "solution"),
+               "cpp": ("cpp", "solution"), "c++": ("cpp", "solution")}
+
+
+def cmd_run(prog: Progress, a) -> None:
+    """Run one solution on the examples (or your own input) and show everything it prints."""
+    import json as _json
+
+    from . import runners
+    from .grade import _clean, _crash_summary, _load_module, compare, hand_cases, random_inputs
+
+    p = resolve(prog, a.problem)
+    sync_problem(p)
+    if a.which:
+        if a.which not in RUN_TARGETS:
+            raise SystemExit(f"Unknown target {a.which!r}. Use one of: brute python java rust cpp")
+        lang, role = RUN_TARGETS[a.which]
+    else:  # whatever you're working on right now
+        step = prog.next_step(p) or "optimal"
+        lang, role = {"brute": ("python", "brute"), "optimal": ("python", "solution"), "notes": ("python", "solution"),
+                      "java": ("java", "solution"), "rust": ("rust", "solution"), "cpp": ("cpp", "solution")}[step]
+        if role == "brute" and not p.spec.brute:
+            role = "solution"
+
+    inputs, expected = hand_cases(p)
+    labels = [f"example {i + 1}" for i in range(len(inputs))]
+    if a.input:
+        inputs, expected, labels = [_json.loads(a.input)], [None], ["your input"]
+    elif a.random:
+        inputs = random_inputs(p, "small", a.random, random.randrange(1_000_000))
+        expected, labels = [None] * len(inputs), [f"random {i + 1}" for i in range(len(inputs))]
+    elif a.case:
+        picks = [int(x) - 1 for x in a.case.split(",")]
+        bad = [i + 1 for i in picks if not 0 <= i < len(inputs)]
+        if bad:
+            raise SystemExit(f"There are {len(inputs)} examples; no example {bad[0]}.")
+        inputs, expected, labels = [inputs[i] for i in picks], [expected[i] for i in picks], [labels[i] for i in picks]
+
+    who = f"{role}.py" if lang == "python" else lang
+    console.print(Text(f"Running {who} for {p.lc}. {p.title} on {len(inputs)} input(s)", style="bold"))
+    with console.status("compiling…" if lang != "python" else "running…"):
+        res = runners.run(p, lang, inputs, timeout=60, role=role, optimized=False)
+    if res.status == "compile":
+        console.print(Text("Compile error:", style="bold #ff5f5f"))
+        console.print(_clean(res.detail))
+        return
+    checker = _load_module(p, "check")
+    for i, (label, inp) in enumerate(zip(labels, inputs)):
+        console.print(Text(f"\n── {label} ", style="bold #82aaff") + Text(ui_short(inp), style="dim"))
+        log = res.logs[i] if i < len(res.logs) else res.tail_log
+        if log:
+            console.print(Text(log))
+        if i >= len(res.outs):
+            what = "timed out" if res.status == "timeout" else "crashed"
+            console.print(Text(f"✗ {what}", style="bold #ff5f5f"))
+            if res.status != "timeout":
+                console.print(Text(_crash_summary(_clean(res.detail)), style="#e5c07b"))
+            break
+        got, exp = res.outs[i], expected[i]
+        line = Text("→ ", style="bold") + Text(ui_short(got), style="bold")
+        if exp is not None or p.spec.compare == "custom":
+            why = compare(p, inp, got, exp, checker)
+            line += Text("   ✓" if not why else f"   ✗ {why}; expected {ui_short(exp)}",
+                         style=ui.DONE if not why else "#ff5f5f")
+        console.print(line)
+    if res.ok and res.stderr.strip():
+        console.print(Text("\nstderr:", style="dim"))
+        console.print(Text(_clean(res.stderr), style="dim"))
+    console.print(Text("\n(neet run never changes your progress. `neet grade` is the real test.)", style="dim"))
+
+
+def ui_short(v, limit: int = 160) -> str:
+    import json as _json
+    s = _json.dumps(v)
+    return s if len(s) <= limit else s[:limit] + "…"
 
 
 def cmd_lc(prog: Progress, a) -> None:
@@ -211,6 +292,12 @@ def main(argv=None) -> None:
     for name in ("show", "start", "hint", "lc"):
         sp = sub.add_parser(name)
         sp.add_argument("problem", nargs="?")
+    r = sub.add_parser("run")
+    r.add_argument("problem", nargs="?")
+    r.add_argument("which", nargs="?")
+    r.add_argument("--case", help="example numbers, e.g. 1,3")
+    r.add_argument("--input", help='your own input as JSON, e.g. \'{"n": 3, "edges": [[0,1]]}\'')
+    r.add_argument("--random", type=int, help="run on N small random inputs")
     g = sub.add_parser("grade")
     g.add_argument("problem", nargs="?")
     g.add_argument("stages", nargs="*")
@@ -229,10 +316,12 @@ def main(argv=None) -> None:
     if a.cmd == "grade" and a.problem in STAGES:
         a.stages = [a.problem, *a.stages]
         a.problem = None
+    if a.cmd == "run" and a.problem and a.problem.lower() in RUN_TARGETS:
+        a.which, a.problem = a.problem.lower(), None
 
     prog = Progress()
     handlers = {None: cmd_dashboard, "next": cmd_next, "show": cmd_show, "start": cmd_start,
-                "grade": cmd_grade, "hint": cmd_hint, "lc": cmd_lc, "zone": cmd_zone, "badges": cmd_badges,
+                "grade": cmd_grade, "run": cmd_run, "hint": cmd_hint, "lc": cmd_lc, "zone": cmd_zone, "badges": cmd_badges,
                 "log": cmd_log, "goal": cmd_goal, "sync": cmd_sync}
     try:
         handlers[a.cmd](prog, a)

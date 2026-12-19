@@ -64,7 +64,7 @@ struct Reader {
 struct Writer {
     string buf;
     void push(const string& t) { buf += ' '; buf += t; }
-    void beginCase() { buf += "OK"; }
+    void beginCase() { buf += "\n@@NEET@@ OK"; }
     void endCase(long long ns) {
         buf += " @" + to_string(ns) + '\n';
         cout << buf << flush;  // per case, so a crash still names the case

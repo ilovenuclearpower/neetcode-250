@@ -2,7 +2,8 @@
 
 Usage: python3 pyworker.py <solution.py>   (cases arrive as JSON on stdin)
 
-Each case is answered with one JSON line: {"out": ..., "ns": ...}.
+Each case is answered with one line: @@NEET@@ {"out": ..., "ns": ...}.
+Anything else on stdout is your own print() output.
 A crash prints the traceback to stderr and exits non-zero; the number of
 lines already printed tells the grader which case it was.
 """
@@ -102,7 +103,8 @@ def main() -> None:
             ret = getattr(codec, d.name)(enc)
             ns = time.perf_counter_ns() - t0
             result = from_py(d.returns, ret)
-        out.write(json.dumps({"out": result, "ns": ns}) + "\n")
+        # The marker lets your own print() output share stdout with the grader.
+        out.write("\n@@NEET@@ " + json.dumps({"out": result, "ns": ns}) + "\n")
         out.flush()
 
 

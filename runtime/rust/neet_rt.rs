@@ -10,7 +10,8 @@
 //   ListNode         like a list of ints
 //   TreeNode         level order, "#" for a missing child
 //
-// Each case is answered with one line: OK <value tokens> @<nanoseconds>
+// Each case is answered with one line: @@NEET@@ OK <value tokens> @<nanoseconds>
+// The marker lets your own println! output share stdout without confusing the grader.
 #![allow(dead_code)]
 
 use std::cell::RefCell;
@@ -139,7 +140,7 @@ impl Writer {
         self.buf.push_str(t);
     }
 
-    pub fn begin_case(&mut self) { self.buf.push_str("OK"); }
+    pub fn begin_case(&mut self) { self.buf.push_str("\n@@NEET@@ OK"); }
     pub fn end_case(&mut self, ns: u128) {
         self.buf.push_str(&format!(" @{}\n", ns));
         // Flush per case so a crash still tells the grader which case it was.
