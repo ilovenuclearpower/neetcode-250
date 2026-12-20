@@ -206,28 +206,40 @@ end
 
 -- Run a neet command in a terminal split at the bottom, so colours,
 -- prints and the celebration animations all work. Refreshes the panel after.
+local term = { win = nil, job = nil }
+
 function M.term(args, opts)
   opts = opts or {}
   vim.cmd("silent! wall")
   local cmd = { M.config.cmd }
   vim.list_extend(cmd, args)
-  vim.cmd("botright " .. M.config.term.height .. "new")
-  local buf = vim.api.nvim_get_current_buf()
+  local from = vim.api.nvim_get_current_win()
+  -- Reuse the one neet terminal window: stop its old job, swap in a fresh buffer.
+  if term.job then pcall(vim.fn.jobstop, term.job) end
+  local buf = vim.api.nvim_create_buf(false, true)
+  if term.win and vim.api.nvim_win_is_valid(term.win) then
+    vim.api.nvim_set_current_win(term.win)
+    vim.api.nvim_win_set_buf(term.win, buf)
+  else
+    vim.cmd("botright " .. M.config.term.height .. "split")
+    term.win = vim.api.nvim_get_current_win()
+    vim.api.nvim_win_set_buf(term.win, buf)
+    vim.wo[term.win].winfixheight = true
+  end
   vim.bo[buf].bufhidden = "wipe"
-  vim.fn.jobstart(cmd, {
+  term.job = vim.fn.jobstart(cmd, {
     term = true,
     cwd = M.config.root,
     on_exit = function()
-      vim.schedule(function()
-        M.refresh()
-        if vim.api.nvim_buf_is_valid(buf) then
-          vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = buf, nowait = true })
-        end
-      end)
+      vim.schedule(function() M.refresh() end)
     end,
   })
-  vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = buf, nowait = true })
-  if opts.stay then vim.cmd("startinsert") else vim.cmd("wincmd p") end
+  vim.keymap.set("n", "q", function()
+    if term.win and vim.api.nvim_win_is_valid(term.win) then vim.api.nvim_win_close(term.win, true) end
+    term.win = nil
+  end, { buffer = buf, nowait = true })
+  if opts.stay then vim.cmd("startinsert")
+  elseif vim.api.nvim_win_is_valid(from) and from ~= term.win then vim.api.nvim_set_current_win(from) end
 end
 
 local function need_lc()
