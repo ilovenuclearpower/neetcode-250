@@ -107,7 +107,8 @@ local function problem_tab(p, cfg)
     table.insert(marks, { line = #L - 1, col = 0, end_col = #L[#L], hl = "NeetXP" })
   end
   if pl.timer and pl.timer.lc == p.lc then
-    add(("⏱  speedrun timer running since %s"):format((pl.timer.start or ""):sub(12, 16)))
+    add(("⏱  speedrun timer: %d of %d min used (as of last refresh, R)"):format(
+      math.floor(pl.timer.elapsed_min or 0), p.par_minutes or 0))
   end
   if p.url then add(""); add(p.url) end
   add("")
@@ -182,16 +183,21 @@ function M.pick()
     table.insert(items, line)
     by_line[line] = p
   end
-  local function choose(line)
+  local function choose(line, start)
     local p = line and by_line[line]
-    if p then M.open(p.lc) end
+    if not p then return end
+    M.open(p.lc)
+    if start and p.ready then M.start(p.lc) end
   end
   local ok, fzf = pcall(require, "fzf-lua")
   if ok then
     fzf.fzf_exec(items, {
       prompt = "neet> ",
-      fzf_opts = { ["--no-sort"] = true },
-      actions = { ["default"] = function(sel) choose(sel and sel[1]) end },
+      fzf_opts = { ["--no-sort"] = true, ["--header"] = "enter: open · ctrl-s: open + start timer" },
+      actions = {
+        ["default"] = function(sel) choose(sel and sel[1]) end,
+        ["ctrl-s"] = function(sel) choose(sel and sel[1], true) end,
+      },
     })
   else
     vim.ui.select(items, { prompt = "neet" }, choose)
@@ -260,11 +266,11 @@ function M.hint(extra)
   M.term(args)
 end
 
-function M.start()
-  local lc = need_lc(); if not lc then return end
-  vim.system({ M.config.cmd, "start", tostring(lc) }, { cwd = M.config.root }, function()
-    vim.schedule(function() M.refresh(lc); notify(("⏱  Timer started for %d. Go!"):format(lc)) end)
-  end)
+-- Start the speedrun timer. Shows the same card `neet start` prints, in the
+-- bottom terminal, and the panel picks up the timer when it finishes.
+function M.start(lc)
+  lc = lc or need_lc(); if not lc then return end
+  M.term({ "start", tostring(lc) })
 end
 
 ---------------------------------------------------------------- :Neet

@@ -10,7 +10,9 @@ from __future__ import annotations
 import json
 import sys
 
-from .game import PAR_MINUTES, LANG_STAGE, Progress, level_for
+from datetime import datetime
+
+from .game import PAR_MINUTES, LANG_STAGE, Progress, level_for, now
 from .grade import STAGES
 from .runners import solution_file
 from .spec import LANG_LABEL, Problem
@@ -49,10 +51,13 @@ def files(p: Problem) -> dict:
 def player(prog: Progress) -> dict:
     level, have, need = level_for(prog.xp)
     nxt = prog.next_problem()
+    timer = prog.d.get("timer")
+    if timer:
+        timer = dict(timer, elapsed_min=round((now() - datetime.fromisoformat(timer["start"])).total_seconds() / 60, 1))
     return {"xp": prog.xp, "level": level, "level_xp": have, "level_need": need,
             "week_xp": prog.week_xp(), "weekly_goal": prog.d.get("weekly_goal", 400),
             "current": prog.d.get("current"), "next": nxt.lc if nxt else None,
-            "timer": prog.d.get("timer")}
+            "timer": timer}
 
 
 def list_all(prog: Progress) -> dict:
