@@ -50,6 +50,13 @@ def resolve(prog: Progress, key: str | None, need_ready: bool = True) -> Problem
     return p
 
 
+def cmd_list(prog: Progress, a) -> None:
+    for p in prog.cat.problems:
+        d, n = prog.done_count(p)
+        mark = "✓" if prog.complete(p) else (f"{d}/{n}" if p.ready else "·")
+        console.print(f"{p.lc:>5}  {mark:>4}  {p.difficulty:<6}  {p.zone:<22} {p.title}")
+
+
 def cmd_dashboard(prog: Progress, a) -> None:
     ui.show_dashboard(prog)
 
@@ -298,6 +305,8 @@ def main(argv=None) -> None:
     for name in ("show", "start", "hint", "lc"):
         sp = sub.add_parser(name)
         sp.add_argument("problem", nargs="?")
+        if name == "show":
+            sp.add_argument("--json", action="store_true", help="machine-readable output for editor plugins")
         if name == "hint":
             sp.add_argument("--give-up", action="store_true", help="take a hint on a solo problem (forfeits No Hands)")
     r = sub.add_parser("run")
@@ -318,6 +327,8 @@ def main(argv=None) -> None:
     gl = sub.add_parser("goal")
     gl.add_argument("xp", type=int)
     sub.add_parser("sync")
+    ls = sub.add_parser("list", help="every problem with its status (use --json in editor plugins)")
+    ls.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
 
     # `neet grade rust` means "grade the current problem's Rust", not a problem called rust.
@@ -328,9 +339,21 @@ def main(argv=None) -> None:
         a.which, a.problem = a.problem.lower(), None
 
     prog = Progress()
+    if getattr(a, "json", False):
+        from . import jsonapi
+        try:
+            if a.cmd == "list":
+                jsonapi.emit(jsonapi.list_all(prog))
+            else:
+                jsonapi.emit(jsonapi.show(prog, resolve(prog, a.problem, need_ready=False)))
+        except SystemExit as e:
+            jsonapi.emit(error=str(e.code))
+        except Exception as e:  # an editor can't show a traceback nicely
+            jsonapi.emit(error=f"{type(e).__name__}: {e}")
+        return
     handlers = {None: cmd_dashboard, "next": cmd_next, "show": cmd_show, "start": cmd_start,
                 "grade": cmd_grade, "run": cmd_run, "hint": cmd_hint, "lc": cmd_lc, "zone": cmd_zone, "badges": cmd_badges,
-                "log": cmd_log, "goal": cmd_goal, "sync": cmd_sync}
+                "log": cmd_log, "goal": cmd_goal, "sync": cmd_sync, "list": cmd_list}
     try:
         handlers[a.cmd](prog, a)
     except KeyboardInterrupt:

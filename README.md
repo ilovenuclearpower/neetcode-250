@@ -78,6 +78,7 @@ how to repeat the exact run: `neet grade 1 --seed 12345`.
 neet                     dashboard: grid, level, weekly goal, next quest
 neet next                pick up your next quest
 neet show [problem]      problem card: summary, examples, your progress
+neet list [--json]        every problem with its status (--json for editor plugins)
 neet start [problem]     start the speedrun timer
 neet run [problem] [which] [--case 1,3] [--input JSON] [--random N]
                          run on the examples and show prints + answers;
@@ -117,6 +118,12 @@ works. Back it up yourself if you care about it, for example
 `cp progress.json ~/progress.backup.json`. (`flake.lock` is ignored too: nix
 writes one the first time the dev shell loads, pinned to whatever nixpkgs it
 fetched.)
+
+## In Neovim
+
+`nvim/` is a small plugin: a problem picker, a side panel with the title card
+and problem text, and keys for run, grade, hint and jumping between
+languages. See [nvim/README.md](nvim/README.md).
 
 ## Pasting into LeetCode
 
