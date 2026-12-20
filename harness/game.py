@@ -1,4 +1,4 @@
-"""Progress, XP, levels and badges. progress.json is your save file: commit it.
+"""Progress, XP, levels and badges. progress.json is your save file. It is gitignored: local only.
 
 XP for a stage = difficulty base x stage weight
     base:    Easy 10, Medium 20, Hard 40

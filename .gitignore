@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 .direnv/
 Cargo.lock
+# local state: your save file, and the lock nix writes on first `nix develop`
+progress.json
+flake.lock

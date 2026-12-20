@@ -108,7 +108,12 @@ title (`anagram`). Leave it out to mean the one you're on.
 - There's a weekly goal instead of a daily streak, on purpose: missing a day
   shouldn't feel like losing everything.
 
-`progress.json` is your save file. Commit it.
+`progress.json` is your save file. It lives only on your machine and git
+ignores it, so grading never leaves your checkout dirty and `git pull` always
+works. Back it up yourself if you care about it, for example
+`cp progress.json ~/progress.backup.json`. (`flake.lock` is ignored too: nix
+writes one the first time the dev shell loads, pinned to whatever nixpkgs it
+fetched.)
 
 ## Pasting into LeetCode
 
