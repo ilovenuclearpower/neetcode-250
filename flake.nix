@@ -27,7 +27,11 @@
             gcc
             clang-tools
             gdb
+            cppreference-doc   # offline C++ docs for `neet docs cpp`
           ];
+          # Where `neet docs` finds the Rust std sources and cppreference.
+          RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
+          CPPREFERENCE_DIR = "${pkgs.cppreference-doc}/share/cppreference/doc/html";
           shellHook = ''
             export PATH="$PWD/bin:$PATH"
           '';
