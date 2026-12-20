@@ -24,8 +24,9 @@ from types import ModuleType
 from typing import Optional
 
 from . import runners
-from .runners import is_stub, solution_file
+from .runners import STUB_MARK, solution_file
 from .spec import LANG_LABEL, ROOT, Problem
+from . import stubs
 from .stubs import NOTES_SECTIONS
 from .wiretypes import normalize
 
@@ -174,6 +175,54 @@ def _run_problem(res: runners.RunResult, inputs, name: str) -> Optional[Tier]:
     return Tier(name, False, f"Crashed.{where}\n" + _crash_summary(_clean(res.detail)))
 
 
+def _squash(text: str) -> str:
+    return re.sub(r"\s+", "", text)
+
+
+def is_stub(prob: Problem, lang: str, role: str = "solution") -> bool:
+    """Not started = missing, or still exactly the generated stub (whitespace aside).
+
+    Once you've edited the file it gets graded, even if a placeholder line is
+    still in it; hitting that line at runtime is reported as a failure that
+    points at it (see _placeholder_hint)."""
+    path = solution_file(prob, lang, role)
+    if not path.exists():
+        return True
+    pristine = {
+        "python": lambda: stubs.python_stub(prob, role),
+        "rust": lambda: stubs.rust_stub(prob),
+        "java": lambda: stubs.java_stub(prob),
+        "cpp": lambda: stubs.cpp_stub(prob),
+    }[lang]()
+    return _squash(path.read_text()) == _squash(pristine)
+
+
+def _placeholder_hint(prob: Problem, lang: str, role: str = "solution") -> str:
+    """Name the leftover placeholder lines, if any, so a crash on one is obvious."""
+    path = solution_file(prob, lang, role)
+    if not path.exists():
+        return ""
+    hits = [i for i, l in enumerate(path.read_text().splitlines(), 1) if STUB_MARK in l]
+    if not hits:
+        return ""
+    where = ", ".join(str(i) for i in hits)
+    return (f"\nNote: {path.relative_to(prob.dir)} still has the placeholder "
+            f"(\"{STUB_MARK}\") on line {where}. If your code reaches it, it throws. "
+            "Delete it once that method is really written.")
+
+
+def _with_hint(r: "StageResult", prob: Problem, lang: str, roles: tuple[str, ...]) -> "StageResult":
+    """On failure, point at any leftover placeholder lines in the files involved."""
+    if r.status == "fail" and r.tiers:
+        bad = next((t for t in reversed(r.tiers) if not t.passed), None)
+        # the brute force only matters when it's the one that broke
+        roles = tuple(x for x in roles if x != "brute" or (bad and "BRUTE" in bad.detail) or len(roles) == 1)
+        hint = "".join(_placeholder_hint(prob, lang, role) for role in roles)
+        if hint and bad:
+            bad.detail += hint
+    return r
+
+
 def _clean(text: str) -> str:
     text = text.replace(str(ROOT) + "/", "")
     return "\n".join(l for l in text.splitlines() if not l.startswith("Picked up "))
@@ -244,12 +293,12 @@ def _forbidden(prob: Problem, lang: str) -> Optional[str]:
 def grade_brute(prob: Problem) -> StageResult:
     if not prob.spec.brute:
         return StageResult("brute", "skip", note="no brute force stage for this problem")
-    if is_stub(solution_file(prob, "python", "brute")):
+    if is_stub(prob, "python", "brute"):
         return StageResult("brute", "todo", note="python/brute.py is still a stub")
     checker = _load_module(prob, "check")
     inputs, expected = hand_cases(prob)
     t = _hand_tier(prob, "python", "brute", inputs, expected, checker, True)
-    return StageResult("brute", "pass" if t.passed else "fail", [t])
+    return _with_hint(StageResult("brute", "pass" if t.passed else "fail", [t]), prob, "python", ("brute",))
 
 
 class Oracle:
@@ -270,7 +319,7 @@ class Oracle:
 
 
 def grade_optimal(prob: Problem, oracle: Oracle) -> StageResult:
-    r = _grade_optimal(prob, oracle)
+    r = _with_hint(_grade_optimal(prob, oracle), prob, "python", ("solution", "brute"))
     if r.status != "pass":
         oracle.failed = "Your Python optimal solution isn't passing right now, so it can't be the answer key."
     return r
@@ -278,7 +327,7 @@ def grade_optimal(prob: Problem, oracle: Oracle) -> StageResult:
 
 def _grade_optimal(prob: Problem, oracle: Oracle) -> StageResult:
     spec = prob.spec
-    if is_stub(solution_file(prob, "python")):
+    if is_stub(prob, "python"):
         return StageResult("optimal", "todo", note="python/solution.py is still a stub")
     bad = _forbidden(prob, "python")
     if bad:
@@ -296,7 +345,7 @@ def _grade_optimal(prob: Problem, oracle: Oracle) -> StageResult:
         if spec.kind == "codec":
             exp_small = oracle.identity(oracle.small)
         elif spec.brute:
-            if is_stub(solution_file(prob, "python", "brute")):
+            if is_stub(prob, "python", "brute"):
                 return StageResult("optimal", "fail", tiers + [Tier(
                     "random", False, "Write the brute force first: it's the answer key for the random tests.")])
             b = runners.run(prob, "python", oracle.small, timeout=120, role="brute")
@@ -376,8 +425,12 @@ def _python_answers(prob: Problem, oracle: Oracle) -> Optional[str]:
 
 
 def grade_translation(prob: Problem, lang: str, oracle: Oracle, unlocked: bool) -> StageResult:
+    return _with_hint(_grade_translation(prob, lang, oracle, unlocked), prob, lang, ("solution",))
+
+
+def _grade_translation(prob: Problem, lang: str, oracle: Oracle, unlocked: bool) -> StageResult:
     spec = prob.spec
-    if is_stub(solution_file(prob, lang)):
+    if is_stub(prob, lang):
         return StageResult(lang, "todo", note=f"{LANG_LABEL[lang]} solution is still a stub")
     if not unlocked:
         return StageResult(lang, "locked", note="pass Optimal and Notes first, then translate")

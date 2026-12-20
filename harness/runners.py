@@ -51,10 +51,6 @@ def solution_file(prob: Problem, lang: str, role: str = "solution") -> Path:
     }[lang]
 
 
-def is_stub(path: Path) -> bool:
-    return not path.exists() or STUB_MARK in path.read_text()
-
-
 def _raise_stack() -> None:
     soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
     want = 1 << 30

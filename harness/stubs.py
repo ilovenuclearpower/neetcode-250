@@ -1,8 +1,9 @@
 """Creates the files you fill in for each problem, from its spec.toml.
 
 Existing files are never overwritten, so `neet sync` is always safe to run.
-Every placeholder contains the text "neet: replace me"; the grader treats a
-file that still has it as not started.
+Every placeholder contains the text "neet: replace me". The grader treats a
+file as not started only while it is still exactly the generated stub; once
+edited it is graded, and a leftover placeholder line is pointed out on failure.
 """
 from __future__ import annotations
 
