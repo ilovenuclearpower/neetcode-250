@@ -7,6 +7,7 @@ XP for a stage = difficulty base x stage weight
 Bonuses
     Polyglot     optimal + all three translations        2 x base
     Speedrun     optimal passes within par time of `neet start`, no hints   1 x base
+    No Hands     optimal passes on a solo problem with zero hints            1 x base
     Zone clear   every problem in a zone complete         250
     Lang sweep   one language done for a whole zone       100
 Level L needs 25 * L * (L + 1) XP in total.
@@ -49,6 +50,7 @@ def all_badges(cat: Catalog) -> list[Badge]:
         Badge("first-blood", "🩸", "First Blood", "Pass your first optimal solution"),
         Badge("hard-hitter", "🔨", "Hard Hitter", "Pass a Hard problem's optimal solution"),
         Badge("speedrun", "⚡", "Speedrunner", "Beat par time on a problem with no hints"),
+        Badge("no-hands", "🙌", "No Hands", "Solve a solo problem's optimal with zero hints"),
         Badge("speedrun-10", "🏎️", "Speed Demon", "10 speedruns"),
         Badge("polyglot", "🌐", "Polyglot", "Solve one problem in all four languages"),
         Badge("polyglot-10", "🗺️", "Translator", "10 problems in all four languages"),
@@ -155,6 +157,9 @@ class Progress:
                     events.append(self._event(base, f"⚡ Speedrun: {prob.title} in {mins:.0f} min"))
             if t and t.get("lc") == prob.lc:
                 self.d["timer"] = None
+            if prob.solo and not self.d["hints"].get(str(prob.lc)):
+                self.d.setdefault("no_hands", []).append({"lc": prob.lc, "at": stamp()})
+                events.append(self._event(base, f"🙌 No Hands: {prob.title}, solved cold"))
 
         if stage in ("optimal", "rust", "java", "cpp") and all(
                 self.has(prob, s) for s in ("optimal", "rust", "java", "cpp")):
@@ -187,6 +192,8 @@ class Progress:
             award("first-blood")
         if any(p.difficulty == "Hard" for p in opt):
             award("hard-hitter")
+        if self.d.get("no_hands"):
+            award("no-hands")
         sr = len(self.d["speedruns"])
         if sr >= 1:
             award("speedrun")

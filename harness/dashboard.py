@@ -204,6 +204,8 @@ def show_problem(prog: Progress, p: Problem) -> None:
         t.append("   (LeetCode Premium; free on NeetCode)", style="dim")
     if p.custom:
         t.append("\nA Specials problem: written for you, not on LeetCode.\n", style="dim")
+        if p.solo:
+            t.append("🙌 SOLO: no hands. Hints are locked; solve it cold for the No Hands bonus.\n", style="bold #ff2a6d")
     else:
         t.append(f"\n{p.url}\n{p.neetcode_url}\n", style="dim underline")
     t.append_text(quest_row(prog, p))

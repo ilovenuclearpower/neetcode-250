@@ -87,6 +87,12 @@ def cmd_hint(prog: Progress, a) -> None:
     if not hints:
         console.print("No hints written for this one. Try describing the brute force out loud first.")
         return
+    if p.solo and not used and not a.give_up:
+        console.print(Text("🙌 Solo problem: no hands. ", style="bold #ff2a6d") + Text(
+            "Solve it cold for the No Hands bonus. Talk the brute force through out loud, "
+            "then use `neet run` and print statements, not hints. "
+            f"If you're truly stuck: `neet hint {p.lc} --give-up` (forfeits No Hands)."))
+        return
     if used >= len(hints):
         console.print(Text("That was the last hint. Here they all are again:", style="dim"))
         n = len(hints)
@@ -292,6 +298,8 @@ def main(argv=None) -> None:
     for name in ("show", "start", "hint", "lc"):
         sp = sub.add_parser(name)
         sp.add_argument("problem", nargs="?")
+        if name == "hint":
+            sp.add_argument("--give-up", action="store_true", help="take a hint on a solo problem (forfeits No Hands)")
     r = sub.add_parser("run")
     r.add_argument("problem", nargs="?")
     r.add_argument("which", nargs="?")

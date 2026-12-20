@@ -1,0 +1,12 @@
+method = "safeServices"
+params = [{ name = "n", type = "int" }, { name = "calls", type = "int[][]" }]
+returns = "int[]"
+large = 3
+limit_py = 3.0
+
+# Solo problem: `neet hint` refuses these unless you pass --give-up.
+hints = [
+  "Brute force: for each service, explore everything it can reach and ask whether any of it lies on a loop.",
+  "A service is safe exactly when every service it calls is safe. Unsafe = on a loop, or calls something unsafe.",
+  "Three colors again. What does it mean for a node to finish black, and what should a gray node you run into tell everything still on the stack?",
+]

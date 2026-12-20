@@ -104,6 +104,9 @@ title (`anagram`). Leave it out to mean the one you're on.
 - **Polyglot**: all four languages on one problem, +2x base.
 - **Speedrun**: Optimal passes within par time (15/25/40 min) of
   `neet start`, with no hints, +1x base.
+- **No Hands** 🙌: solo problems (marked SOLO) lock their hints. Pass
+  Optimal with zero hints for +1x base and the No Hands badge.
+  `neet hint <id> --give-up` unlocks them and forfeits the bonus.
 - **Zone clear** +250, **language sweep** of a zone +100.
 - There's a weekly goal instead of a daily streak, on purpose: missing a day
   shouldn't feel like losing everything.

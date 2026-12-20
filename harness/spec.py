@@ -137,6 +137,7 @@ class Problem:
     premium: bool
     order: int  # position on the map
     custom: bool = False  # a Specials problem: not on LeetCode
+    solo: bool = False    # "no hands": hints are locked, No Hands bonus for solving it cold
 
     @property
     def dir(self) -> Path:
@@ -180,7 +181,7 @@ class Catalog:
             self.problems.append(Problem(
                 lc=p["lc"], title=p["title"], slug=p["slug"], difficulty=p["difficulty"],
                 zone=p["zone"], zone_index=self.zones.index(p["zone"]), premium=p["premium"], order=i,
-                custom=p.get("custom", False)))
+                custom=p.get("custom", False), solo=p.get("solo", False)))
         self.by_lc = {p.lc: p for p in self.problems}
 
     def zone_problems(self, zone: str) -> list[Problem]:

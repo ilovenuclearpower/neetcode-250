@@ -1,0 +1,9 @@
+[package]
+name = "p9004-safe-services"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p9004-safe-services"
+path = "src/main.rs"

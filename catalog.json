@@ -50,6 +50,16 @@
    "custom": true
   },
   {
+   "lc": 9004,
+   "title": "Safe Services (solo)",
+   "slug": "safe-services",
+   "difficulty": "Medium",
+   "zone": "Specials",
+   "premium": false,
+   "custom": true,
+   "solo": true
+  },
+  {
    "lc": 1929,
    "title": "Concatenation of Array",
    "slug": "concatenation-of-array",
