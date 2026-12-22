@@ -119,6 +119,12 @@ works. Back it up yourself if you care about it, for example
 writes one the first time the dev shell loads, pinned to whatever nixpkgs it
 fetched.)
 
+## On another machine
+
+Any Linux with Nix and home-manager (e.g. Amazon Linux 2): see
+[docs/home-manager.md](docs/home-manager.md). Coding agents on such a box
+follow [AGENTS.md](AGENTS.md): coach, don't solve.
+
 ## In Neovim
 
 `nvim/` is a small plugin: a problem picker, a side panel with the title card

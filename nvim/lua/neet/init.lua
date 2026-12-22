@@ -288,6 +288,7 @@ end
 ---------------------------------------------------------------- :Neet
 
 function M.command(args)
+  if not M.did_setup and vim.g.neet_config then M.setup(vim.g.neet_config) end
   local sub = args[1]
   local rest = vim.list_slice(args, 2)
   if not sub or sub == "list" then return M.pick() end
@@ -324,6 +325,7 @@ local function highlights()
 end
 
 function M.setup(opts)
+  M.did_setup = true
   M.config = vim.tbl_deep_extend("force", vim.deepcopy(defaults), opts or {})
   local c = M.config
   c.root = vim.fs.normalize(vim.fn.expand(c.root))

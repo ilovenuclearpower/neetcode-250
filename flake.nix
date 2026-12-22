@@ -7,27 +7,29 @@
     let
       systems = [ "x86_64-linux" "aarch64-linux" ];
       forAll = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+      pkgsFor = pkgs: import ./nix/package.nix { inherit pkgs; src = self; };
     in
     {
-      # Everything `neet` needs, pinned. Your NixOS config already installs
-      # the same tools globally; this shell is for a fresh machine or for
-      # when you want exactly these versions.
+      # home-manager: `programs.neet.enable = true;` installs neet, its
+      # toolchains and the nvim plugin. See docs/home-manager.md.
+      homeManagerModules.default = import ./nix/hm-module.nix self;
+      homeManagerModules.neet = self.homeManagerModules.default;
+
+      packages = forAll (pkgs:
+        let p = pkgsFor pkgs; in {
+          neet = p.neet;                 # expects the repo at $NEET_ROOT or ~/neetcode-250
+          neet-nvim = p.neetNvim { };
+          default = p.neet;
+        });
+
+      # Everything `neet` needs, pinned, for working inside the repo.
       devShells = forAll (pkgs: {
         default = pkgs.mkShell {
-          packages = with pkgs; [
-            (python3.withPackages (ps: [ ps.rich ]))
-            pyright
-            cargo
-            rustc
-            rust-analyzer
+          packages = (pkgsFor pkgs).toolchain ++ (pkgsFor pkgs).languageServers ++ (with pkgs; [
             clippy
             rustfmt
-            jdk21
-            jdt-language-server
-            gcc
-            clang-tools
             gdb
-          ];
+          ]);
           shellHook = ''
             export PATH="$PWD/bin:$PATH"
           '';
