@@ -1,0 +1,10 @@
+method = "removeNthFromEnd"
+params = [{ name = "head", type = "ListNode" }, { name = "n", type = "int" }]
+returns = "ListNode"
+large = 3
+
+hints = [
+  "Brute force: one pass to count the length L, a second pass to stop just before node L - n.",
+  "One pass: if one pointer starts n steps ahead of another and they move together, where is the back one when the front one falls off the end?",
+  "Removing the head itself is the awkward case. A dummy node before the head makes it ordinary.",
+]

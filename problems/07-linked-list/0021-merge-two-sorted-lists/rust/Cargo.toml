@@ -1,0 +1,9 @@
+[package]
+name = "p0021-merge-two-sorted-lists"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0021-merge-two-sorted-lists"
+path = "src/main.rs"

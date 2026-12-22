@@ -1,0 +1,21 @@
+method = "findDuplicate"
+params = [{ name = "nums", type = "int[]", mut = true }]
+returns = "int"
+# The grader checks your answer AND that nums came back unmodified.
+emit = ["return", "nums"]
+compare = "custom"
+large = 3
+limit_py = 3.0
+
+hints = [
+  "Brute force: a set, or sorting. Both break a rule here (extra space, or modifying nums). Get it right first anyway.",
+  "Treat nums as a function: from index i you jump to index nums[i]. Starting at 0, what shape does that path make, and why is the duplicate special in it?",
+  "It's a linked list with a cycle. The duplicate is where the cycle begins. Floyd's tortoise and hare finds the meeting point; how do you get from there to the entrance?",
+]
+
+# The real constraints: O(1) extra space, don't modify nums.
+[forbid]
+python = ["set", "frozenset", "sorted", "sort", "Counter", "dict", "defaultdict"]
+java = ["HashSet", "HashMap", "TreeSet", "TreeMap", "sort", "BitSet"]
+cpp = ["unordered_set", "unordered_map", "set", "map", "sort", "bitset"]
+rust = ["HashSet", "HashMap", "BTreeSet", "BTreeMap", "sort", "sort_unstable"]

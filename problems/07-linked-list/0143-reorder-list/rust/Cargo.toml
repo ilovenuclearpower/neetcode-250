@@ -1,0 +1,9 @@
+[package]
+name = "p0143-reorder-list"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0143-reorder-list"
+path = "src/main.rs"

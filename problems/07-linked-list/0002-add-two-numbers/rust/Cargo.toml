@@ -1,0 +1,9 @@
+[package]
+name = "p0002-add-two-numbers"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0002-add-two-numbers"
+path = "src/main.rs"

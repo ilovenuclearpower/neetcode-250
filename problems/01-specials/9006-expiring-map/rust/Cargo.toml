@@ -1,0 +1,9 @@
+[package]
+name = "p9006-expiring-map"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p9006-expiring-map"
+path = "src/main.rs"

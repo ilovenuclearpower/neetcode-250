@@ -1,0 +1,9 @@
+[package]
+name = "p0287-find-the-duplicate-number"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0287-find-the-duplicate-number"
+path = "src/main.rs"

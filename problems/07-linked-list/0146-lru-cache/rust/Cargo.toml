@@ -1,0 +1,9 @@
+[package]
+name = "p0146-lru-cache"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0146-lru-cache"
+path = "src/main.rs"

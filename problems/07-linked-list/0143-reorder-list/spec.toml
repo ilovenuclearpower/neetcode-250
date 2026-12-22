@@ -1,0 +1,11 @@
+method = "reorderList"
+params = [{ name = "head", type = "ListNode", mut = true }]
+returns = "void"
+emit = ["head"]
+large = 3
+
+hints = [
+  "Brute force: put the nodes in an array, then relink them taking from the front and back alternately. O(n) extra space.",
+  "Without the array, split the job into three steps you've already seen: find the middle, reverse the second half, then merge two lists by alternating.",
+  "Find the middle with two pointers moving at different speeds. Where exactly should the first half end so the halves interleave correctly?",
+]

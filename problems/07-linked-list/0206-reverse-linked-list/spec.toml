@@ -1,0 +1,10 @@
+method = "reverseList"
+params = [{ name = "head", type = "ListNode" }]
+returns = "ListNode"
+large = 3
+
+hints = [
+  "Brute force: copy the values into an array, then build a brand-new list backwards. Fine, but it uses O(n) extra space.",
+  "In place: walk the list once. At each node you need to remember three things: where you came from, where you are, and where you're going next.",
+  "Recursive version: if the rest of the list is already reversed, what one pointer change attaches the current node at its end?",
+]

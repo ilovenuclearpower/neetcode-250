@@ -1,0 +1,26 @@
+kind = "design"
+class = "LRUCache"
+ctor = [{ name = "capacity", type = "int" }]
+large = 3
+
+hints = [
+  "Brute force: a list of (key, value) in recency order. get and put scan it. O(capacity) per call.",
+  "You need two O(1) things at once: find an entry by key, and move any entry to the 'most recent' end or drop the 'least recent' end. One structure does the first, a different one does the second.",
+  "Hash map from key to node of a doubly linked list. Two sentinel nodes (head and tail) remove every empty-list special case.",
+]
+
+# Build the recency order yourself.
+[forbid]
+python = ["OrderedDict", "lru_cache", "functools.cache"]
+java = ["LinkedHashMap", "LinkedHashSet"]
+
+[[methods]]
+name = "get"
+params = [{ name = "key", type = "int" }]
+returns = "int"
+mutates = true
+
+[[methods]]
+name = "put"
+params = [{ name = "key", type = "int" }, { name = "value", type = "int" }]
+returns = "void"

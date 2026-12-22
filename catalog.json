@@ -32,6 +32,24 @@
    "custom": true
   },
   {
+   "lc": 9005,
+   "title": "LRU Warm-up I: Recency List",
+   "slug": "recency-list",
+   "difficulty": "Medium",
+   "zone": "Specials",
+   "premium": false,
+   "custom": true
+  },
+  {
+   "lc": 9006,
+   "title": "LRU Warm-up II: Expiring Map",
+   "slug": "expiring-map",
+   "difficulty": "Medium",
+   "zone": "Specials",
+   "premium": false,
+   "custom": true
+  },
+  {
    "lc": 9002,
    "title": "Flaky API I: TTL LRU Cache",
    "slug": "flaky-api-ttl-lru-cache",

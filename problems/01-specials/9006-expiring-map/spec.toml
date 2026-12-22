@@ -1,0 +1,27 @@
+kind = "design"
+class = "ExpiringMap"
+ctor = [{ name = "ttl", type = "int" }]
+large = 3
+
+hints = [
+  "Brute force: a dict of key -> (value, expires_at). count() walks the whole dict. Correct; count() is O(n).",
+  "Every entry lives exactly ttl ticks after its latest put. So in what order do entries expire, compared to the order they were put?",
+  "Keep a FIFO of (expires_at, key) and drop from its front while the front has expired. A key put twice leaves a stale record in the queue: how do you recognise and skip it?",
+]
+
+[[methods]]
+name = "put"
+params = [{ name = "key", type = "int" }, { name = "value", type = "int" }, { name = "now", type = "int" }]
+returns = "void"
+
+[[methods]]
+name = "get"
+params = [{ name = "key", type = "int" }, { name = "now", type = "int" }]
+returns = "int"
+mutates = true
+
+[[methods]]
+name = "count"
+params = [{ name = "now", type = "int" }]
+returns = "int"
+mutates = true

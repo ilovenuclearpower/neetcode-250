@@ -1,0 +1,10 @@
+method = "mergeTwoLists"
+params = [{ name = "list1", type = "ListNode" }, { name = "list2", type = "ListNode" }]
+returns = "ListNode"
+large = 3
+
+hints = [
+  "Brute force: pour both lists' values into an array, sort it, build a new list. Correct, but it ignores that the inputs are already sorted.",
+  "Compare the two front nodes. The smaller one is definitely next in the answer. Then what's left is the same problem, smaller.",
+  "A dummy node in front of the answer removes the special case for the very first node.",
+]

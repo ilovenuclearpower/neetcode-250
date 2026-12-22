@@ -1,0 +1,34 @@
+kind = "design"
+class = "RecencyList"
+ctor = []
+large = 3
+
+hints = [
+  "Brute force: a plain list in recency order. touch() removes the key wherever it is and appends it. Every call scans.",
+  "Removing from the middle of a list is O(1) if you already hold the node AND it knows both neighbours. How do you get from a key to its node in O(1)?",
+  "Two sentinel nodes, one at each end, mean insert and unlink never have to check for None/null. Write unlink(node) and push_front(node) first; every method is a few calls of those.",
+]
+
+[forbid]
+python = ["OrderedDict", "deque"]
+java = ["LinkedHashMap", "LinkedHashSet", "LinkedList", "ArrayDeque"]
+cpp = ["std::list", "list<", "deque"]
+rust = ["VecDeque", "LinkedList"]
+
+[[methods]]
+name = "touch"
+params = [{ name = "key", type = "int" }]
+returns = "void"
+
+[[methods]]
+name = "remove"
+params = [{ name = "key", type = "int" }]
+returns = "bool"
+
+[[methods]]
+name = "popOldest"
+returns = "int"
+
+[[methods]]
+name = "size"
+returns = "int"

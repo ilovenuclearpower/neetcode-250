@@ -1,0 +1,9 @@
+[package]
+name = "p0019-remove-nth-node-from-end-of-list"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0019-remove-nth-node-from-end-of-list"
+path = "src/main.rs"

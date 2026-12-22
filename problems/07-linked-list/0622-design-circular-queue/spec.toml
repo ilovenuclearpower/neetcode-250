@@ -1,0 +1,44 @@
+kind = "design"
+class = "MyCircularQueue"
+ctor = [{ name = "k", type = "int" }]
+large = 3
+
+hints = [
+  "Brute force: a growable list where dequeue removes index 0. Correct, but removing from the front shifts everything.",
+  "Fixed array of size k plus a head index and a count. Where is the rear, in terms of those two? (Think modulo.)",
+  "Most bugs here are off-by-one at the wrap-around. Test k = 1 by hand.",
+]
+
+# Build the ring yourself.
+[forbid]
+python = ["deque", "Queue"]
+java = ["ArrayDeque", "LinkedList", "Queue", "Deque"]
+cpp = ["deque", "queue", "list"]
+rust = ["VecDeque", "LinkedList"]
+
+[[methods]]
+name = "enQueue"
+params = [{ name = "value", type = "int" }]
+returns = "bool"
+mutates = true
+
+[[methods]]
+name = "deQueue"
+returns = "bool"
+mutates = true
+
+[[methods]]
+name = "Front"
+returns = "int"
+
+[[methods]]
+name = "Rear"
+returns = "int"
+
+[[methods]]
+name = "isEmpty"
+returns = "bool"
+
+[[methods]]
+name = "isFull"
+returns = "bool"

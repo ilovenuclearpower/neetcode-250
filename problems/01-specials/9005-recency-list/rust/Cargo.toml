@@ -1,0 +1,9 @@
+[package]
+name = "p9005-recency-list"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p9005-recency-list"
+path = "src/main.rs"

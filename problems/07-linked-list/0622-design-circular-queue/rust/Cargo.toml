@@ -1,0 +1,9 @@
+[package]
+name = "p0622-design-circular-queue"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0622-design-circular-queue"
+path = "src/main.rs"

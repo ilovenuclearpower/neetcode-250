@@ -1,0 +1,10 @@
+method = "addTwoNumbers"
+params = [{ name = "l1", type = "ListNode" }, { name = "l2", type = "ListNode" }]
+returns = "ListNode"
+large = 3
+
+hints = [
+  "The digits are stored least significant first, which is exactly the order you add in by hand.",
+  "Walk both lists together, keeping a carry. What do you do when one list runs out before the other? When both run out but carry is 1?",
+  "Converting to integers would be the brute force. Why does that break in Java, Rust and C++ for long lists?",
+]

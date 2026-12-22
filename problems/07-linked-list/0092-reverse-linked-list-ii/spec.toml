@@ -1,0 +1,10 @@
+method = "reverseBetween"
+params = [{ name = "head", type = "ListNode" }, { name = "left", type = "int" }, { name = "right", type = "int" }]
+returns = "ListNode"
+large = 3
+
+hints = [
+  "Brute force: copy the values to an array, reverse the slice, rebuild.",
+  "In place: walk to the node just before position left. Remember it: it must end up pointing at the new front of the reversed part.",
+  "Reverse exactly right - left + 1 nodes with the 206 technique, then reconnect both ends. A dummy node handles left = 1.",
+]
