@@ -364,6 +364,8 @@ function M.setup(opts)
     local ok, wk = pcall(require, "which-key")
     if ok and wk.add then wk.add({ { P, group = "neet" } }) end
   end
+
+  require("neet.docs").setup()
 end
 
 return M

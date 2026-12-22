@@ -93,10 +93,48 @@ neet badges              badges earned and still locked
 neet log                 recent XP
 neet goal 500            weekly XP goal
 neet sync                create any missing stub files (never overwrites)
+neet docs <lang> <name>  offline docs, see below
 ```
 
 A problem can be its LeetCode number (`1`), slug (`two-sum`) or part of its
 title (`anagram`). Leave it out to mean the one you're on.
+
+## Docs
+
+`neet docs` looks things up in each language's own documentation, offline.
+No network and no AI, so it's fair game on any problem, SOLO ones included.
+
+```
+neet docs java Deque.pollFirst         Javadoc, from the JDK's src.zip
+neet docs java HashMap                 the class, plus a list of its methods
+neet docs python collections.deque     pydoc
+neet docs rust VecDeque::pop_front     the std doc comments
+neet docs rust Vec::sort_unstable      (Vec and String fall through to slice and str)
+neet docs cpp vector::push_back        cppreference
+neet docs cpp sort --full              long pages are cut at 160 lines unless --full
+```
+
+Inherited Java methods are followed to where they're documented, so
+`PriorityQueue.poll` shows `Queue.poll`'s Javadoc.
+
+Where the docs come from, and how to point at them by hand if they're
+somewhere unusual:
+
+| Language | Source | Found via | Override |
+|---|---|---|---|
+| Java | the JDK's `lib/src.zip` | `JAVA_HOME`, else the `javac` on PATH | `NEET_JDK_SRC` |
+| Python | `pydoc` | the Python running `neet` | |
+| Rust | std sources (`rustPlatform.rustLibSrc` on Nix, `rust-src` with rustup) | `RUST_SRC_PATH`, else `rustc --print sysroot` | `RUST_SRC_PATH` |
+| C++ | the `cppreference-doc` package | your Nix profile, `/run/current-system/sw` | `CPPREFERENCE_DIR` |
+
+The dev shell and the `neet` package (`programs.neet` in home-manager) set
+all of these, so with either there's nothing to do. If you run `bin/neet`
+straight from the checkout instead, add this to your home-manager config:
+
+```nix
+home.packages = [ pkgs.cppreference-doc ];
+home.sessionVariables.RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
+```
 
 ## XP
 

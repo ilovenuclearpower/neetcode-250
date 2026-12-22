@@ -26,6 +26,7 @@ require("neet").setup({ root = "~/neetcode-250" })
 | `g` | grade **this file's** stage (brute.py → Brute, solution.py → Optimal, .java → Java, …) |
 | `G` | grade every stage |
 | `h` | hint |
+| `d` | docs for the name under the cursor (Java, Python, Rust, C++; offline) |
 | `b` `o` `j` `R` `c` `m` | jump to brute / optimal / Java / Rust / C++ / notes |
 
 Run and grade open in a terminal split at the bottom, so colours and the
@@ -34,6 +35,10 @@ the command finishes.
 
 In the panel: `<Tab>` / `<S-Tab>` or `1`–`9` switch tabs, `R` refreshes,
 `q` closes.
+
+The **Docs** tab shows `neet docs` results. `:NeetDocs Deque.pollFirst` uses
+the current file's language; `:NeetDocs rust VecDeque::pop_front` names it.
+In the Docs tab, `K` on a name looks that up too and `<BS>` goes back.
 
 Commands: `:Neet` (picker), `:Neet 9004 [java]`, `:Neet next`, `:Neet panel`,
 `:Neet run [--case 2]`, `:Neet grade [all] [--seed N]`, `:Neet hint`,
@@ -67,6 +72,8 @@ line of JSON:
 ```
 
 - `neet list --json` returns `data = { player, zones, problems[] }`
+- `neet docs <lang> <name> --json` returns `data = { lang, query, title,
+  text (markdown), source, also[], truncated }`
 - `neet show <id> --json` returns one problem: lc, title, difficulty, zone,
   ready, custom, solo, dir, stages{brute,optimal,…: bool}, done, total,
   complete, url, par_minutes, hints_used, hints_total,

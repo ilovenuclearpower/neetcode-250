@@ -16,6 +16,8 @@
     neet log                 recent XP
     neet goal <xp>           set your weekly XP goal
     neet sync                create any missing stub files
+    neet docs <lang> <name>  offline docs: java Deque.pollFirst, python heapq,
+                             rust VecDeque::pop_front, cpp vector::push_back
 
 A problem can be a LeetCode number (1), a slug (two-sum) or part of a title
 ("anagram"). Leave it out to mean the problem you're on.
@@ -55,6 +57,19 @@ def cmd_list(prog: Progress, a) -> None:
         d, n = prog.done_count(p)
         mark = "✓" if prog.complete(p) else (f"{d}/{n}" if p.ready else "·")
         console.print(f"{p.lc:>5}  {mark:>4}  {p.difficulty:<6}  {p.zone:<22} {p.title}")
+
+
+def cmd_docs(prog: Progress, a) -> None:
+    from rich.markdown import Markdown
+    from .docs import DocsError, lookup
+    try:
+        r = lookup(a.lang, " ".join(a.query), full=a.full)
+    except DocsError as e:
+        raise SystemExit(str(e))
+    console.print(Markdown(r["text"]))
+    if r["also"]:
+        console.print(Text("Also: " + ", ".join(r["also"]), style="dim"))
+    console.print(Text(f"Source: {r['source']}", style="dim"))
 
 
 def cmd_dashboard(prog: Progress, a) -> None:
@@ -327,6 +342,11 @@ def main(argv=None) -> None:
     gl = sub.add_parser("goal")
     gl.add_argument("xp", type=int)
     sub.add_parser("sync")
+    dc = sub.add_parser("docs", help="offline language docs: neet docs java Deque.pollFirst")
+    dc.add_argument("lang", help="java, python, rust or cpp")
+    dc.add_argument("query", nargs="+", help="e.g. Deque.pollFirst, collections.deque, VecDeque::pop_front, vector::push_back")
+    dc.add_argument("--full", action="store_true", help="don't cut long pages")
+    dc.add_argument("--json", action="store_true")
     ls = sub.add_parser("list", help="every problem with its status (use --json in editor plugins)")
     ls.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
@@ -344,6 +364,12 @@ def main(argv=None) -> None:
         try:
             if a.cmd == "list":
                 jsonapi.emit(jsonapi.list_all(prog))
+            elif a.cmd == "docs":
+                from .docs import DocsError, lookup
+                try:
+                    jsonapi.emit(lookup(a.lang, " ".join(a.query), full=a.full))
+                except DocsError as e:
+                    jsonapi.emit(error=str(e))
             else:
                 jsonapi.emit(jsonapi.show(prog, resolve(prog, a.problem, need_ready=False)))
         except SystemExit as e:
@@ -353,7 +379,7 @@ def main(argv=None) -> None:
         return
     handlers = {None: cmd_dashboard, "next": cmd_next, "show": cmd_show, "start": cmd_start,
                 "grade": cmd_grade, "run": cmd_run, "hint": cmd_hint, "lc": cmd_lc, "zone": cmd_zone, "badges": cmd_badges,
-                "log": cmd_log, "goal": cmd_goal, "sync": cmd_sync, "list": cmd_list}
+                "log": cmd_log, "goal": cmd_goal, "sync": cmd_sync, "list": cmd_list, "docs": cmd_docs}
     try:
         handlers[a.cmd](prog, a)
     except KeyboardInterrupt:

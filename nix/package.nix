@@ -19,6 +19,9 @@ rec {
     runtimeInputs = toolchain;
     # The C++ tiers use AddressSanitizer; leak checks off (see harness/runners.py).
     text = ''
+      # `neet docs` reads these; the user's own values win.
+      export RUST_SRC_PATH="''${RUST_SRC_PATH:-${pkgs.rustPlatform.rustLibSrc}}"
+      export CPPREFERENCE_DIR="''${CPPREFERENCE_DIR:-${pkgs.cppreference-doc}/share/cppreference/doc/html}"
       root="${rootExpr}"
       if [ ! -x "$root/bin/neet" ]; then
         echo "neet: no practice repo at $root" >&2
