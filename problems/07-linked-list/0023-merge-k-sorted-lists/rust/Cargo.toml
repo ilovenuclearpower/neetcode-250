@@ -1,0 +1,9 @@
+[package]
+name = "p0023-merge-k-sorted-lists"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0023-merge-k-sorted-lists"
+path = "src/main.rs"

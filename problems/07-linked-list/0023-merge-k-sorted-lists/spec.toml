@@ -1,0 +1,11 @@
+method = "mergeKLists"
+params = [{ name = "lists", type = "ListNode[]" }]
+returns = "ListNode"
+large = 3
+limit_py = 3.0
+
+hints = [
+  "Brute force: merge the lists one at a time into a growing result (21 again, k times). What does that cost when there are many lists?",
+  "At every step the next node is the smallest of the k current fronts. Which structure gives you the smallest of k things, repeatedly, in O(log k)?",
+  "Alternative without a heap: merge the lists in pairs, then pairs of pairs. How many rounds is that, and how much work per round?",
+]

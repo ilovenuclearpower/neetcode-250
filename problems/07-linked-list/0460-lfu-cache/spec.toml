@@ -1,0 +1,24 @@
+kind = "design"
+class = "LFUCache"
+ctor = [{ name = "capacity", type = "int" }]
+large = 3
+
+hints = [
+  "Brute force: store (key, value, count, last_used) and scan for the victim on eviction. O(capacity) per eviction.",
+  "Group keys by use count. Within one count, you need LRU order: that's 146 again, one per count.",
+  "Track the smallest count that has any keys (min_freq). When can it change? Only on a put of a new key (it becomes 1) or when the last key at min_freq gets used.",
+]
+
+[forbid]
+python = ["lru_cache", "functools.cache"]
+
+[[methods]]
+name = "get"
+params = [{ name = "key", type = "int" }]
+returns = "int"
+mutates = true
+
+[[methods]]
+name = "put"
+params = [{ name = "key", type = "int" }, { name = "value", type = "int" }]
+returns = "void"

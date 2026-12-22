@@ -1,0 +1,9 @@
+[package]
+name = "p0460-lfu-cache"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "p0460-lfu-cache"
+path = "src/main.rs"

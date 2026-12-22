@@ -1,0 +1,10 @@
+method = "reverseKGroup"
+params = [{ name = "head", type = "ListNode" }, { name = "k", type = "int" }]
+returns = "ListNode"
+large = 3
+
+hints = [
+  "Brute force: values into an array, reverse each full block of k, rebuild. O(n) extra space.",
+  "In place: before reversing a block, check that k nodes actually remain. If not, leave the tail alone.",
+  "For each block you need the node before it (to attach the new front) and the node after it (to attach the new back). That's 92 in a loop.",
+]
