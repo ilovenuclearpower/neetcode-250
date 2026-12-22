@@ -127,8 +127,9 @@ somewhere unusual:
 | Rust | std sources (`rustPlatform.rustLibSrc` on Nix, `rust-src` with rustup) | `RUST_SRC_PATH`, else `rustc --print sysroot` | `RUST_SRC_PATH` |
 | C++ | the `cppreference-doc` package | your Nix profile, `/run/current-system/sw` | `CPPREFERENCE_DIR` |
 
-The dev shell sets all of these. On the study box, add this to the NixOS
-config (raion-nixos `home/development.nix`):
+The dev shell and the `neet` package (`programs.neet` in home-manager) set
+all of these, so with either there's nothing to do. If you run `bin/neet`
+straight from the checkout instead, add this to your home-manager config:
 
 ```nix
 home.packages = [ pkgs.cppreference-doc ];
@@ -155,6 +156,12 @@ works. Back it up yourself if you care about it, for example
 `cp progress.json ~/progress.backup.json`. (`flake.lock` is ignored too: nix
 writes one the first time the dev shell loads, pinned to whatever nixpkgs it
 fetched.)
+
+## On another machine
+
+Any Linux with Nix and home-manager (e.g. Amazon Linux 2): see
+[docs/home-manager.md](docs/home-manager.md). Coding agents on such a box
+follow [AGENTS.md](AGENTS.md): coach, don't solve.
 
 ## In Neovim
 

@@ -107,7 +107,8 @@ local function problem_tab(p, cfg)
     table.insert(marks, { line = #L - 1, col = 0, end_col = #L[#L], hl = "NeetXP" })
   end
   if pl.timer and pl.timer.lc == p.lc then
-    add(("⏱  speedrun timer running since %s"):format((pl.timer.start or ""):sub(12, 16)))
+    add(("⏱  speedrun timer: %d of %d min used (as of last refresh, R)"):format(
+      math.floor(pl.timer.elapsed_min or 0), p.par_minutes or 0))
   end
   if p.url then add(""); add(p.url) end
   add("")
@@ -182,16 +183,21 @@ function M.pick()
     table.insert(items, line)
     by_line[line] = p
   end
-  local function choose(line)
+  local function choose(line, start)
     local p = line and by_line[line]
-    if p then M.open(p.lc) end
+    if not p then return end
+    M.open(p.lc)
+    if start and p.ready then M.start(p.lc) end
   end
   local ok, fzf = pcall(require, "fzf-lua")
   if ok then
     fzf.fzf_exec(items, {
       prompt = "neet> ",
-      fzf_opts = { ["--no-sort"] = true },
-      actions = { ["default"] = function(sel) choose(sel and sel[1]) end },
+      fzf_opts = { ["--no-sort"] = true, ["--header"] = "enter: open · ctrl-s: open + start timer" },
+      actions = {
+        ["default"] = function(sel) choose(sel and sel[1]) end,
+        ["ctrl-s"] = function(sel) choose(sel and sel[1], true) end,
+      },
     })
   else
     vim.ui.select(items, { prompt = "neet" }, choose)
@@ -200,28 +206,40 @@ end
 
 -- Run a neet command in a terminal split at the bottom, so colours,
 -- prints and the celebration animations all work. Refreshes the panel after.
+local term = { win = nil, job = nil }
+
 function M.term(args, opts)
   opts = opts or {}
   vim.cmd("silent! wall")
   local cmd = { M.config.cmd }
   vim.list_extend(cmd, args)
-  vim.cmd("botright " .. M.config.term.height .. "new")
-  local buf = vim.api.nvim_get_current_buf()
+  local from = vim.api.nvim_get_current_win()
+  -- Reuse the one neet terminal window: stop its old job, swap in a fresh buffer.
+  if term.job then pcall(vim.fn.jobstop, term.job) end
+  local buf = vim.api.nvim_create_buf(false, true)
+  if term.win and vim.api.nvim_win_is_valid(term.win) then
+    vim.api.nvim_set_current_win(term.win)
+    vim.api.nvim_win_set_buf(term.win, buf)
+  else
+    vim.cmd("botright " .. M.config.term.height .. "split")
+    term.win = vim.api.nvim_get_current_win()
+    vim.api.nvim_win_set_buf(term.win, buf)
+    vim.wo[term.win].winfixheight = true
+  end
   vim.bo[buf].bufhidden = "wipe"
-  vim.fn.jobstart(cmd, {
+  term.job = vim.fn.jobstart(cmd, {
     term = true,
     cwd = M.config.root,
     on_exit = function()
-      vim.schedule(function()
-        M.refresh()
-        if vim.api.nvim_buf_is_valid(buf) then
-          vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = buf, nowait = true })
-        end
-      end)
+      vim.schedule(function() M.refresh() end)
     end,
   })
-  vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = buf, nowait = true })
-  if opts.stay then vim.cmd("startinsert") else vim.cmd("wincmd p") end
+  vim.keymap.set("n", "q", function()
+    if term.win and vim.api.nvim_win_is_valid(term.win) then vim.api.nvim_win_close(term.win, true) end
+    term.win = nil
+  end, { buffer = buf, nowait = true })
+  if opts.stay then vim.cmd("startinsert")
+  elseif vim.api.nvim_win_is_valid(from) and from ~= term.win then vim.api.nvim_set_current_win(from) end
 end
 
 local function need_lc()
@@ -260,16 +278,17 @@ function M.hint(extra)
   M.term(args)
 end
 
-function M.start()
-  local lc = need_lc(); if not lc then return end
-  vim.system({ M.config.cmd, "start", tostring(lc) }, { cwd = M.config.root }, function()
-    vim.schedule(function() M.refresh(lc); notify(("⏱  Timer started for %d. Go!"):format(lc)) end)
-  end)
+-- Start the speedrun timer. Shows the same card `neet start` prints, in the
+-- bottom terminal, and the panel picks up the timer when it finishes.
+function M.start(lc)
+  lc = lc or need_lc(); if not lc then return end
+  M.term({ "start", tostring(lc) })
 end
 
 ---------------------------------------------------------------- :Neet
 
 function M.command(args)
+  if not M.did_setup and vim.g.neet_config then M.setup(vim.g.neet_config) end
   local sub = args[1]
   local rest = vim.list_slice(args, 2)
   if not sub or sub == "list" then return M.pick() end
@@ -306,6 +325,7 @@ local function highlights()
 end
 
 function M.setup(opts)
+  M.did_setup = true
   M.config = vim.tbl_deep_extend("force", vim.deepcopy(defaults), opts or {})
   local c = M.config
   c.root = vim.fs.normalize(vim.fn.expand(c.root))

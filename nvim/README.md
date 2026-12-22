@@ -18,10 +18,10 @@ require("neet").setup({ root = "~/neetcode-250" })
 
 | key | does |
 |---|---|
-| `p` | pick a problem (fuzzy, with progress) |
+| `p` | pick a problem (fuzzy, with progress). Enter opens it, Ctrl-S opens it and starts the timer |
 | `n` | next problem on the map |
 | `t` | toggle the side panel |
-| `s` | start the speedrun timer |
+| `s` | start the speedrun timer (shows the `neet start` card at the bottom) |
 | `r` | run **this file** on the examples (prints show up) |
 | `g` | grade **this file's** stage (brute.py → Brute, solution.py → Optimal, .java → Java, …) |
 | `G` | grade every stage |
