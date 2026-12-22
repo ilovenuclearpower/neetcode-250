@@ -1,0 +1,9 @@
+[
+  {"in": {"head": [[3, 2, 0, -4], 1]}, "out": true},
+  {"in": {"head": [[1, 2], 0]}, "out": true},
+  {"in": {"head": [[1], -1]}, "out": false},
+  {"in": {"head": [[], -1]}, "out": false},
+  {"in": {"head": [[1], 0]}, "out": true},
+  {"in": {"head": [[5, 5, 5, 5], -1]}, "out": false},
+  {"in": {"head": [[1, 2, 3, 4, 5, 6], 5]}, "out": true}
+]

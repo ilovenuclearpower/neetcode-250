@@ -24,13 +24,22 @@ def py_ty(t: Ty) -> str:
         return f"List[{py_ty(t.elem)}]"
     if t.kind in ("ListNode", "TreeNode"):
         return f"Optional[{t.kind}]"
+    if t.kind == "CycleList":
+        return "Optional[ListNode]"
+    if t.kind == "RandomList":
+        return "'Optional[Node]'"
     return {"int": "int", "long": "int", "double": "float", "bool": "bool", "string": "str", "char": "str",
             "void": "None"}[t.kind]
 
 
 def _uses_nodes(spec: Spec) -> list[str]:
     text = repr(spec)
-    return [n for n in ("ListNode", "TreeNode") if n in text]
+    names = [n for n in ("ListNode", "TreeNode") if f"'{n}'" in text]
+    if "'CycleList'" in text and "ListNode" not in names:
+        names.append("ListNode")
+    if "'RandomList'" in text:
+        names.append("Node")
+    return names
 
 
 def _py_sig(m: Method, name: str | None = None) -> str:
@@ -168,7 +177,10 @@ def cpp_stub(prob: Problem) -> str:
         return f"    {ret} {m.name}({args}) {{"
 
     out = ["#pragma once",
-           '#include "neet_prelude.hpp"  // neet: what LeetCode includes for you. Leave this out on LeetCode.', ""]
+           '#include "neet_prelude.hpp"  // neet: what LeetCode includes for you. Leave this out on LeetCode.']
+    if "Node" in _uses_nodes(spec):
+        out.append('#include "neet_node.hpp"     // neet: LeetCode defines this Node class for you. Leave this out too.')
+    out.append("")
     if spec.kind == "function":
         out += ["class Solution {", "public:", sig(spec.method), todo, "    }", "};"]
     else:
@@ -228,21 +240,30 @@ def sync_problem(prob: Problem) -> list[Path]:
     if prob.spec.brute:
         _write_new(d / "python" / "brute.py", python_stub(prob, "brute"), created)
     _write_new(d / "python" / "solution.py", python_stub(prob, "solution"), created)
-    _write_new(d / "rust" / "Cargo.toml", cargo_toml(prob), created)
-    _write_new(d / "rust" / "src" / "solution.rs", rust_stub(prob), created)
-    _write_new(d / "java" / "Solution.java", java_stub(prob), created)
-    _write_new(d / "cpp" / "solution.hpp", cpp_stub(prob), created)
+    skip = prob.spec.skip
+    if "rust" not in skip:
+        _write_new(d / "rust" / "Cargo.toml", cargo_toml(prob), created)
+        _write_new(d / "rust" / "src" / "solution.rs", rust_stub(prob), created)
+    if "java" not in skip:
+        _write_new(d / "java" / "Solution.java", java_stub(prob), created)
+    if "cpp" not in skip:
+        _write_new(d / "cpp" / "solution.hpp", cpp_stub(prob), created)
     _write_new(d / "notes.md", notes_stub(prob), created)
     # jdtls treats java/ as a standalone project, so it needs LeetCode's
     # node classes next to Solution.java to resolve them.
-    for node in _uses_nodes(prob.spec):
+    for node in _uses_nodes(prob.spec) if "java" not in skip else []:
         link = d / "java" / f"{node}.java"
+        src = ROOT / "runtime" / "java" / f"{node}.java"
+        if not src.exists():
+            src = ROOT / "runtime" / "java" / "extra" / f"{node}.java"
         if not link.exists() and not link.is_symlink():
-            link.symlink_to(os.path.relpath(ROOT / "runtime" / "java" / f"{node}.java", link.parent))
+            link.symlink_to(os.path.relpath(src, link.parent))
             created.append(link)
     # The Rust driver is regenerated on every build; writing it now lets
     # rust-analyzer see the crate before the first build.
     from .runners import _write_if_changed
+    if "rust" in skip:
+        return created
     src = d / "rust" / "src"
     rel = os.path.relpath(ROOT / "runtime" / "rust" / "neet_rt.rs", src)
     _write_if_changed(src / "main.rs", RustGen().driver(prob, rel))

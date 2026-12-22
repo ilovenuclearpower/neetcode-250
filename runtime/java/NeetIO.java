@@ -47,6 +47,17 @@ public final class NeetIO {
         return head;
     }
 
+    // 141: values, then pos; the tail links back to node pos (-1: no cycle).
+    public ListNode readCycleList() {
+        int n = len();
+        ListNode[] nodes = new ListNode[n];
+        for (int i = 0; i < n; i++) nodes[i] = new ListNode(readInt());
+        for (int i = 0; i + 1 < n; i++) nodes[i].next = nodes[i + 1];
+        int pos = readInt();
+        if (n > 0 && pos >= 0) nodes[n - 1].next = nodes[pos];
+        return n == 0 ? null : nodes[0];
+    }
+
     public TreeNode readTreeNode() {
         int n = len();
         Integer[] vals = new Integer[n];

@@ -79,3 +79,62 @@ def tree_to_values(root: Optional[TreeNode]) -> list[Optional[int]]:
     while out and out[-1] is None:
         out.pop()
     return out
+
+
+# ------------------------------------------------- 141 and 138 input shapes
+
+def values_to_cycle_list(vals: list[int], pos: int) -> Optional[ListNode]:
+    """A list whose tail links back to node `pos` (-1: no cycle), like LeetCode 141."""
+    nodes = [ListNode(v) for v in vals]
+    for a, b in zip(nodes, nodes[1:]):
+        a.next = b
+    if nodes and pos >= 0:
+        nodes[-1].next = nodes[pos]
+    return nodes[0] if nodes else None
+
+
+class Node:
+    """LeetCode 138's node: a linked list where each node also has a `random` pointer."""
+
+    def __init__(self, x: int, next: Optional["Node"] = None, random: Optional["Node"] = None):
+        self.val = int(x)
+        self.next = next
+        self.random = random
+
+    def __repr__(self) -> str:
+        return f"Node({self.val})"
+
+
+POISON = -(10**9) - 7  # written into input nodes after your call; see random_list_to_values
+
+
+def values_to_random_list(pairs: list) -> tuple[Optional[Node], list[Node]]:
+    nodes = [Node(v) for v, _ in pairs]
+    for i, (_, r) in enumerate(pairs):
+        if i + 1 < len(nodes):
+            nodes[i].next = nodes[i + 1]
+        nodes[i].random = None if r is None else nodes[r]
+    return (nodes[0] if nodes else None), nodes
+
+
+def random_list_to_values(head: Optional[Node], inputs: list[Node] = ()) -> list:
+    """Serialize as [[val, random_index], ...]. Input nodes are poisoned first, so
+    a "copy" that reuses any original node shows up as a wrong value."""
+    for n in inputs:
+        n.val = POISON
+    order, index = [], {}
+    while head is not None:
+        if id(head) in index:
+            raise RuntimeError("your copied list has a cycle through next")
+        index[id(head)] = len(order)
+        order.append(head)
+        if len(order) > MAX_NODES:
+            raise RuntimeError("linked list too long: is there a cycle?")
+        head = head.next
+    out = []
+    for n in order:
+        r = n.random
+        if r is not None and id(r) not in index:
+            raise RuntimeError("a random pointer points outside your copied list (at the original list?)")
+        out.append([n.val, None if r is None else index[id(r)]])
+    return out

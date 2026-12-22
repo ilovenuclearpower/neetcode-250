@@ -35,6 +35,7 @@ def problem_summary(prog: Progress, p: Problem) -> dict:
         "lc": p.lc, "title": p.title, "slug": p.slug, "difficulty": p.difficulty,
         "zone": p.zone, "ready": p.ready, "custom": p.custom, "solo": p.solo, "premium": p.premium,
         "dir": str(p.dir), "stages": {s: prog.has(p, s) for s in STAGES},
+        "skip": list(p.spec.skip) if p.ready else [],
         "done": done, "total": total, "complete": prog.complete(p),
     }
 

@@ -430,6 +430,8 @@ def grade_translation(prob: Problem, lang: str, oracle: Oracle, unlocked: bool) 
 
 def _grade_translation(prob: Problem, lang: str, oracle: Oracle, unlocked: bool) -> StageResult:
     spec = prob.spec
+    if lang in spec.skip:
+        return StageResult(lang, "skip", note=f"LeetCode doesn't offer this problem in {LANG_LABEL[lang]}")
     if is_stub(prob, lang):
         return StageResult(lang, "todo", note=f"{LANG_LABEL[lang]} solution is still a stub")
     if not unlocked:

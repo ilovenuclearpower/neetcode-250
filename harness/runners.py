@@ -160,6 +160,8 @@ def _build_java(prob: Problem):
     _write_if_changed(gen, codegen.JavaGen().driver(prob))
     out = BUILD / "java" / str(prob.lc)
     srcs = sorted((ROOT / "runtime" / "java").glob("*.java")) + [prob.dir / "java" / "Solution.java", gen]
+    if "'RandomList'" in repr(prob.spec):
+        srcs.insert(0, ROOT / "runtime" / "java" / "extra" / "Node.java")
     stamp = out / ".stamp"
     if _stale(stamp, srcs):
         if out.exists():
@@ -179,7 +181,7 @@ def _build_cpp(prob: Problem, optimized: bool):
     variant = "opt" if optimized else "san"
     exe = BUILD / "cpp" / str(prob.lc) / variant / "main"
     rt = ROOT / "runtime" / "cpp"
-    srcs = [gen, prob.dir / "cpp" / "solution.hpp", rt / "neet_io.hpp", rt / "neet_prelude.hpp"]
+    srcs = [gen, prob.dir / "cpp" / "solution.hpp", *sorted(rt.glob("*.hpp"))]
     if _stale(exe, srcs):
         exe.parent.mkdir(parents=True, exist_ok=True)
         flags = ["-O2"] if optimized else ["-O1", "-g", "-fsanitize=address,undefined", "-fno-omit-frame-pointer"]

@@ -169,7 +169,8 @@ def show_dashboard(prog: Progress) -> None:
 
 def stage_cell(prog: Progress, p: Problem, stage: str, flash: bool = False) -> Text:
     label = STAGE_LABEL[stage]
-    if (stage == "brute" and p.ready and not p.spec.brute) or (stage == "lc" and p.custom):
+    if ((stage == "brute" and p.ready and not p.spec.brute) or (stage == "lc" and p.custom)
+            or (p.ready and stage in p.spec.skip)):
         return Text(f" {label} – ", style=LOCKED)
     if prog.has(p, stage):
         style = f"bold black on {GOLD if stage == 'lc' else DONE}"

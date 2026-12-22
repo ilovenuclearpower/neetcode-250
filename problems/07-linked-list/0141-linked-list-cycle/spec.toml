@@ -1,0 +1,17 @@
+method = "hasCycle"
+params = [{ name = "head", type = "CycleList" }]
+returns = "bool"
+large = 3
+# LeetCode has no Rust version: a Box-linked list can't loop back on itself.
+skip = ["rust"]
+
+hints = [
+  "Brute force: remember every node you've visited (the node itself, not its value). Seeing one twice means a cycle.",
+  "O(1) memory: two runners on a circular track, one twice as fast. If there's a loop, what must eventually happen? If there isn't, what happens to the fast one?",
+]
+
+# Follow-up made mandatory: O(1) extra memory.
+[forbid]
+python = ["set", "dict", "frozenset", "defaultdict"]
+java = ["HashSet", "HashMap", "IdentityHashMap", "TreeSet", "TreeMap"]
+cpp = ["unordered_set", "unordered_map", "set", "map"]

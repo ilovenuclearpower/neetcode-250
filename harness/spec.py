@@ -84,6 +84,7 @@ class Spec:
     limit_native: float = 1.0
     hints: list[str] = field(default_factory=list)
     forbid: dict = field(default_factory=dict)
+    skip: list[str] = field(default_factory=list)  # translations LeetCode doesn't offer, e.g. ["rust"]
 
     def emit_types(self) -> list[Ty]:
         """Types of the values a function-kind driver writes back."""
@@ -116,7 +117,7 @@ def load_spec(path: Path) -> Spec:
         s.decode = _method(raw["decode"])
     else:
         raise ValueError(f"{path}: unknown kind {kind}")
-    for key in ("compare", "tol", "brute", "small", "large", "limit_py", "limit_native", "hints", "forbid"):
+    for key in ("compare", "tol", "brute", "small", "large", "limit_py", "limit_native", "hints", "forbid", "skip"):
         if key in raw:
             setattr(s, key, raw[key])
     return s

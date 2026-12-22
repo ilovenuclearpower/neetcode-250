@@ -40,6 +40,16 @@ struct Reader {
         for (size_t i = n; i-- > 0;) head = new ListNode(v[i], head);
         return head;
     }
+    // 141: values, then pos; the tail links back to node pos (-1: no cycle).
+    ListNode* readCycleList() {
+        size_t n = len();
+        vector<ListNode*> nodes(n);
+        for (auto& x : nodes) x = new ListNode(readInt());
+        for (size_t i = 0; i + 1 < n; i++) nodes[i]->next = nodes[i + 1];
+        int pos = readInt();
+        if (n && pos >= 0) nodes[n - 1]->next = nodes[pos];
+        return n ? nodes[0] : nullptr;
+    }
     TreeNode* readTreeNode() {
         size_t n = len();
         vector<optional<int>> v(n);

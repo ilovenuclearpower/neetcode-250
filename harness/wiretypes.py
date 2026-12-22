@@ -5,6 +5,10 @@ A spec type is a string:
     T[]                                  array (Java T[], Rust Vec<T>, C++ vector<T>)
     List<T>                              list  (Java List<Boxed>, Rust Vec<T>, C++ vector<T>)
     ListNode  TreeNode                   LeetCode's linked list and binary tree
+    CycleList                            a ListNode whose tail may link back:
+                                         canonical [values, pos], pos -1 = no cycle
+    RandomList                           138's Node(val, next, random):
+                                         canonical [[val, random_index or null], ...]
     void
 
 Inside the grader every value has a "canonical" Python form that is plain
@@ -22,7 +26,7 @@ from dataclasses import dataclass
 from typing import Iterator, Optional
 
 PRIMS = ("int", "long", "double", "bool", "string", "char")
-NODES = ("ListNode", "TreeNode")
+NODES = ("ListNode", "TreeNode", "CycleList", "RandomList")
 
 
 @dataclass(frozen=True)
@@ -93,6 +97,16 @@ def encode(t: Ty, v, out: list[str]) -> None:
     elif k == "TreeNode":
         out.append(str(len(v)))
         out.extend("#" if x is None else str(int(x)) for x in v)
+    elif k == "CycleList":
+        vals, pos = v
+        out.append(str(len(vals)))
+        out.extend(str(int(x)) for x in vals)
+        out.append(str(int(pos)))
+    elif k == "RandomList":
+        out.append(str(len(v)))
+        for val, rnd in v:
+            out.append(str(int(val)))
+            out.append("#" if rnd is None else str(int(rnd)))
     else:
         raise ValueError(f"cannot encode {t}")
 
@@ -121,6 +135,15 @@ def decode(t: Ty, it: Iterator[str]):
             x = next(it)
             vals.append(None if x == "#" else int(x))
         return vals
+    if k == "CycleList":
+        vals = [int(next(it)) for _ in range(int(tok))]
+        return [vals, int(next(it))]
+    if k == "RandomList":
+        out = []
+        for _ in range(int(tok)):
+            val, rnd = int(next(it)), next(it)
+            out.append([val, None if rnd == "#" else int(rnd)])
+        return out
     raise ValueError(f"cannot decode {t}")
 
 

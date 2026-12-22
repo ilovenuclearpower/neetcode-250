@@ -20,15 +20,25 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "runtime" / "python"))
 sys.path.insert(0, str(ROOT))
 
-from neet.structs import (list_to_values, tree_to_values, values_to_list,  # noqa: E402
-                          values_to_tree)
+from neet.structs import (list_to_values, random_list_to_values, tree_to_values,  # noqa: E402
+                          values_to_cycle_list, values_to_list, values_to_random_list, values_to_tree)
 from harness.spec import load_spec  # noqa: E402
 from harness.wiretypes import Ty  # noqa: E402
+
+
+# Input nodes of a RandomList, poisoned before the copy is read back (see structs).
+_random_inputs: list = []
 
 
 def to_py(t: Ty, v):
     if v is None:
         return None
+    if t.kind == "CycleList":
+        return values_to_cycle_list(v[0], v[1])
+    if t.kind == "RandomList":
+        head, nodes = values_to_random_list(v)
+        _random_inputs.extend(nodes)
+        return head
     if t.kind == "ListNode":
         return values_to_list(v)
     if t.kind == "TreeNode":
@@ -41,6 +51,10 @@ def to_py(t: Ty, v):
 def from_py(t: Ty, v):
     if t.kind == "void":
         return None
+    if t.kind == "RandomList":
+        out = random_list_to_values(v, _random_inputs)
+        _random_inputs.clear()
+        return out
     if v is None:
         return None
     if t.kind == "ListNode":
@@ -66,6 +80,7 @@ def main() -> None:
     out = sys.stdout
 
     for case in cases:
+        _random_inputs.clear()
         if spec.kind == "function":
             m = spec.method
             args = [to_py(p.ty, case[p.name]) for p in m.params]

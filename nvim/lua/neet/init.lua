@@ -90,7 +90,9 @@ local function problem_tab(p, cfg)
   for _, s in ipairs(STAGE_ORDER) do
     if not (s == "lc" and p.custom) then
       local done = p.stages and p.stages[s]
-      local cell = (done and "✓ " or "· ") .. STAGE_LABEL[s]
+      local skipped = vim.tbl_contains(p.skip or {}, s)
+      local cell = skipped and (STAGE_LABEL[s] .. " –") or ((done and "✓ " or "· ") .. STAGE_LABEL[s])
+      done = done or skipped
       table.insert(cells, { col = #row, len = #cell, done = done })
       row = row .. cell .. "   "
     end

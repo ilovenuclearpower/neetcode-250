@@ -98,9 +98,14 @@ class Progress:
         return stage in self.stages(prob)
 
     def required(self, prob: Problem) -> tuple[str, ...]:
-        if prob.ready and not prob.spec.brute:
-            return tuple(s for s in CORE if s != "brute")
-        return CORE
+        if not prob.ready:
+            return CORE
+        skip = set(prob.spec.skip) | (set() if prob.spec.brute else {"brute"})
+        return tuple(s for s in CORE if s not in skip)
+
+    def langs_of(self, prob: Problem) -> tuple[str, ...]:
+        """The solve stages this problem has: optimal plus every translation LeetCode offers."""
+        return tuple(s for s in ("optimal", "rust", "java", "cpp") if s in self.required(prob))
 
     def done_count(self, prob: Problem) -> tuple[int, int]:
         req = self.required(prob)
@@ -111,6 +116,9 @@ class Progress:
         return d == n
 
     def lang_done(self, prob: Problem, lang: str) -> bool:
+        # A language LeetCode doesn't offer for this problem counts as done for sweeps.
+        if prob.ready and LANG_STAGE[lang] in prob.spec.skip:
+            return True
         return self.has(prob, LANG_STAGE[lang])
 
     @property
@@ -162,7 +170,7 @@ class Progress:
                 events.append(self._event(base, f"🙌 No Hands: {prob.title}, solved cold"))
 
         if stage in ("optimal", "rust", "java", "cpp") and all(
-                self.has(prob, s) for s in ("optimal", "rust", "java", "cpp")):
+                self.has(prob, s) for s in self.langs_of(prob)):
             events.append(self._event(2 * base, f"🌐 Polyglot: {prob.title}"))
         for lang in LANG_STAGE:
             if not zone_langs_before[lang] and self.zone_lang_done(prob.zone, lang):
@@ -199,7 +207,7 @@ class Progress:
             award("speedrun")
         if sr >= 10:
             award("speedrun-10")
-        poly = sum(all(self.has(p, s) for s in ("optimal", "rust", "java", "cpp")) for p in probs)
+        poly = sum(all(self.has(p, s) for s in self.langs_of(p)) for p in probs if self.has(p, "optimal"))
         for n, key in ((1, "polyglot"), (10, "polyglot-10"), (50, "polyglot-50")):
             if poly >= n:
                 award(key)
@@ -208,7 +216,7 @@ class Progress:
         if sum(self.has(p, "lc") for p in probs) >= 10:
             award("verified-10")
         for lang in LANG_STAGE:
-            c = sum(self.lang_done(p, lang) for p in probs)
+            c = sum(self.has(p, LANG_STAGE[lang]) for p in probs)
             for n in (10, 50, 100, 250):
                 if c >= n:
                     award(f"{lang}-{n}")

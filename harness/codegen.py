@@ -186,7 +186,7 @@ class JavaGen:
     PRIM = {"int": "int", "long": "long", "double": "double", "bool": "boolean", "string": "String", "char": "char"}
     BOX = {"int": "Integer", "long": "Long", "double": "Double", "bool": "Boolean", "string": "String", "char": "Character"}
     RW = {"int": "Int", "long": "Long", "double": "Double", "bool": "Bool", "string": "String", "char": "Char",
-          "ListNode": "ListNode", "TreeNode": "TreeNode"}
+          "ListNode": "ListNode", "TreeNode": "TreeNode", "CycleList": "CycleList"}
 
     def ty(self, t: Ty, boxed=False) -> str:
         if t.kind == "array":
@@ -195,20 +195,66 @@ class JavaGen:
             return f"List<{self.ty(t.elem, boxed=True)}>"
         if t.kind in ("ListNode", "TreeNode"):
             return t.kind
+        if t.kind == "CycleList":
+            return "ListNode"
+        if t.kind == "RandomList":
+            return "Node"
         return (self.BOX if boxed else self.PRIM)[t.kind]
 
     def read(self, t: Ty) -> str:
         if t.is_seq:
             return f"read_{t.mangle()}(io)"
+        if t.kind == "RandomList":
+            return "readRandomList(io)"
         return f"io.read{self.RW[t.kind]}()"
 
     def write(self, t: Ty, e: str) -> str:
         if t.is_seq:
             return f"write_{t.mangle()}(io, {e});"
+        if t.kind == "RandomList":
+            return f"writeRandomList(io, {e});"
         return f"io.write{self.RW[t.kind]}({e});"
+
+    JAVA_RANDOM = """    // 138: build Node(val, next, random) lists; poison the inputs before reading
+    // the copy back, so a "copy" that reuses an original node can't pass.
+    static ArrayList<Node> randomInputs = new ArrayList<>();
+    static Node readRandomList(NeetIO io) {
+        int n = io.len();
+        Node[] a = new Node[n];
+        Integer[] r = new Integer[n];
+        for (int i = 0; i < n; i++) { a[i] = new Node(io.readInt()); r[i] = io.readOptInt(); }
+        for (int i = 0; i < n; i++) {
+            if (i + 1 < n) a[i].next = a[i + 1];
+            a[i].random = r[i] == null ? null : a[r[i]];
+            randomInputs.add(a[i]);
+        }
+        return n == 0 ? null : a[0];
+    }
+    static void writeRandomList(NeetIO io, Node head) {
+        for (Node x : randomInputs) x.val = -1000000007;
+        randomInputs.clear();
+        IdentityHashMap<Node, Integer> idx = new IdentityHashMap<>();
+        ArrayList<Node> order = new ArrayList<>();
+        for (Node c = head; c != null; c = c.next) {
+            if (idx.containsKey(c)) throw new IllegalStateException("your copied list has a cycle through next");
+            idx.put(c, order.size()); order.add(c);
+        }
+        io.writeLen(order.size());
+        for (Node c : order) {
+            io.writeInt(c.val);
+            if (c.random == null) io.writeNull();
+            else {
+                Integer j = idx.get(c.random);
+                if (j == null) throw new IllegalStateException("a random pointer points outside your copied list");
+                io.writeInt(j);
+            }
+        }
+    }"""
 
     def helpers(self, spec: Spec) -> str:
         out = []
+        if "'RandomList'" in repr(spec):
+            out.append(self.JAVA_RANDOM)
         for t in _all_types(spec):
             m, ty = t.mangle(), self.ty(t)
             if t.kind == "array":
@@ -333,16 +379,24 @@ class CppGen:
             return f"vector<{self.ty(t.elem)}>"
         if t.kind in ("ListNode", "TreeNode"):
             return t.kind + "*"
+        if t.kind == "CycleList":
+            return "ListNode*"
+        if t.kind == "RandomList":
+            return "Node*"
         return self.PRIM[t.kind]
 
     def read(self, t: Ty) -> str:
         if t.is_seq:
             return f"read_{t.mangle()}(r)"
+        if t.kind == "RandomList":
+            return "neet::readRandomList(r)"
         return f"r.read{self.RW[t.kind]}()"
 
     def write(self, t: Ty, e: str) -> str:
         if t.is_seq:
             return f"write_{t.mangle()}(w, {e});"
+        if t.kind == "RandomList":
+            return f"neet::writeRandomList(w, {e});"
         return f"w.write{self.RW[t.kind]}({e});"
 
     def helpers(self, spec: Spec) -> str:
@@ -421,6 +475,7 @@ class CppGen:
         return f"""// {HEADER}
 #include "neet_io.hpp"
 #include "solution.hpp"
+{'#include "neet_node_io.hpp"' if "'RandomList'" in repr(spec) else ''}
 
 {self.helpers(spec)}
 

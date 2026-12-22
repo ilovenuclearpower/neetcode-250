@@ -1,0 +1,13 @@
+method = "copyRandomList"
+params = [{ name = "head", type = "RandomList" }]
+returns = "RandomList"
+large = 3
+limit_py = 3.0
+# LeetCode has no Rust version of this problem.
+skip = ["rust"]
+
+hints = [
+  "Brute force: copy the nodes in order first. Then, for each original node's random target, find its position by walking the original list, and point the copy at the copy in that position. O(n^2).",
+  "The slow part is 'which copy corresponds to this original node?'. Could you answer that in O(1)?",
+  "A map from original node to its copy. Two passes: create every copy, then wire next and random through the map. (O(1)-extra-space follow-up: interleave copies between the originals.)",
+]

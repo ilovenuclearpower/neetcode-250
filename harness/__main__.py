@@ -150,6 +150,8 @@ def cmd_run(prog: Progress, a) -> None:
                       "java": ("java", "solution"), "rust": ("rust", "solution"), "cpp": ("cpp", "solution")}[step]
         if role == "brute" and not p.spec.brute:
             role = "solution"
+    if lang in p.spec.skip:
+        raise SystemExit(f"{p.lc}. {p.title} has no {lang} stage (LeetCode doesn't offer it in {lang}).")
 
     inputs, expected = hand_cases(p)
     labels = [f"example {i + 1}" for i in range(len(inputs))]
