@@ -1,7 +1,10 @@
 """Everything you see: the grid, quest rows, and the celebrations."""
 from __future__ import annotations
 
+import json
+import os
 import time
+from pathlib import Path
 from typing import Optional
 
 from rich import box
@@ -155,6 +158,37 @@ def recent(prog: Progress, n: int = 4) -> Optional[Panel]:
     return Panel(t, title="Recent", title_align="left", border_style="#3a3f4b")
 
 
+def labs_panel() -> Optional[Panel]:
+    """The NixOS labs at a glance, read from the labs repo's summary.json.
+
+    The labs CLI rewrites that file after every change, so this costs one
+    small file read and never runs the labs CLI. Point NEET_LABS at the
+    labs repo if it isn't ~/nixos-labs.
+    """
+    root = Path(os.environ.get("NEET_LABS", "~/nixos-labs")).expanduser()
+    try:
+        s = json.loads((root / "summary.json").read_text())
+    except (OSError, ValueError):
+        return None
+    t = Text(f"Lv {s['level']:<3}", style="bold #7ebae4")
+    t.append_text(bar(s["level_xp"] / max(1, s["level_need"]), 16, "#7ebae4"))
+    t.append(f" {s['level_xp']}/{s['level_need']} XP   week {s['week_xp']}/{s['weekly_goal']}"
+             f"   {s['labs_done']}/{s['labs_total']} labs", style="#7ebae4")
+    if s.get("streak"):
+        t.append(f"   🔥 {s['streak']}", style="bold #ff9e64")
+    for z in s.get("zones", []):
+        t.append(f"\n{z['name']:<18} ", style="bold")
+        for c in z["cells"]:
+            n = c.count("1")
+            t.append("■ " if n == len(c) else ("■ " if n else "□ "),
+                     style=DONE if n == len(c) else (RAMP[2] if n else EMPTY))
+        t.append(f" {z['done']}/{z['total']}", style="dim")
+    nxt = s.get("next")
+    if nxt:
+        t.append(f"\n→ {nxt['id']} {nxt['title']} · {nxt['step']}   (lab next)", style="dim")
+    return Panel(t, title="NixOS Labs", title_align="left", border_style="#7ebae4")
+
+
 def show_dashboard(prog: Progress) -> None:
     console.print(header(prog))
     console.print(grid(prog))
@@ -163,6 +197,9 @@ def show_dashboard(prog: Progress) -> None:
     r = recent(prog)
     if r:
         console.print(r)
+    lp = labs_panel()
+    if lp:
+        console.print(lp)
 
 
 # ------------------------------------------------------------ quest rows
